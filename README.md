@@ -24,10 +24,10 @@ claude plugin install tokensaver@tokensaver
 Или для локальной проверки: `claude --plugin-dir /путь/к/token-saver`.
 
 ### Codex
-Скачайте архив из [последнего релиза](https://github.com/m4d0s/token-saver/releases/latest),
-распакуйте и выполните:
+Скачайте `tokensaver-<версия>.tar.gz` из [последнего релиза](https://github.com/m4d0s/token-saver/releases/latest),
+распакуйте (`tar xzf`) и выполните:
 ```bash
-python3 tokensaver-<версия>/bin/tokensaver install-codex   # добавляет хуки в ~/.codex/hooks.json
+python3 tokensaver-<версия>/hooks/tokensaver.py install-codex   # добавляет хуки в ~/.codex/hooks.json
 ```
 Затем откройте Codex и одобрите хуки командой `/hooks` (хуки не запускаются без одобрения).
 Команда сохраняет ваши прежние хуки и безопасна при повторном запуске (после обновления архива
@@ -51,13 +51,13 @@ Codex заменяет вывод только штатным `decision: block`,
 
 ## Команды
 ```bash
-python3 bin/tokensaver stats            # статистика проекта
-python3 bin/tokensaver status           # настройки и состояние алгоритмов
-python3 bin/tokensaver show <id>        # полный оригинал
-python3 bin/tokensaver run -- npm test  # выполнить и вывести сокращённо (работает в любой платформе)
-python3 bin/tokensaver analyze          # повторные чтения/команды и дубли инструкций (только отчёт)
-python3 bin/tokensaver disable          # выключить для проекта (enable — включить)
-python3 bin/tokensaver clear            # удалить оригиналы и сбросить статистику проекта
+python3 hooks/tokensaver.py stats            # статистика проекта
+python3 hooks/tokensaver.py status           # настройки и состояние алгоритмов
+python3 hooks/tokensaver.py show <id>        # полный оригинал
+python3 hooks/tokensaver.py run -- npm test  # выполнить и вывести сокращённо (работает в любой платформе)
+python3 hooks/tokensaver.py analyze          # повторные чтения/команды и дубли инструкций (только отчёт)
+python3 hooks/tokensaver.py disable          # выключить для проекта (enable — включить)
+python3 hooks/tokensaver.py clear            # удалить оригиналы и сбросить статистику проекта
 ```
 
 ## Отключение

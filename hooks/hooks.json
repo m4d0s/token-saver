@@ -4,14 +4,14 @@
       {
         "matcher": "Bash|Read",
         "hooks": [
-          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/tokensaver\" hook claude-post-tool-use", "timeout": 10 }
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/tokensaver.py\" hook claude-post-tool-use", "timeout": 10 }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/bin/tokensaver\" hook claude-stop", "async": true, "timeout": 30 }
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/tokensaver.py\" hook claude-stop", "async": true, "timeout": 30 }
         ]
       }
     ]

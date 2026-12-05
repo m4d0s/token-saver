@@ -346,7 +346,7 @@ class CliTests(Base):
     def test_run_wrapper_keeps_exit_code(self):
         script = "import sys\n" + "for i in range(3000): print('line', i)\n" + \
                  "print('FAILED test_x')\nsys.exit(3)\n"
-        p = subprocess.run([sys.executable, str(ROOT / "bin" / "tokensaver"), "run", "--",
+        p = subprocess.run([sys.executable, str(ROOT / "hooks" / "tokensaver.py"), "run", "--",
                             sys.executable, "-c", script], cwd=str(self.proj), capture_output=True, text=True, encoding="utf-8",
                            env=dict(os.environ))
         self.assertEqual(p.returncode, 3)

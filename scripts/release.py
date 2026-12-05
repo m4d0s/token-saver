@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INCLUDE = [".claude-plugin", ".codex-plugin", "hooks", "bin", "tokensaver", "integrations",
+INCLUDE = [".claude-plugin", ".codex-plugin", "hooks", "tokensaver", "integrations",
            "docs", "README.md", "pyproject.toml"]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
 
@@ -59,8 +59,10 @@ def check():
     hook_ref = load(".codex-plugin/plugin.json").get("hooks")
     if isinstance(hook_ref, str) and not (ROOT / hook_ref).is_file():
         errors.append(f".codex-plugin/plugin.json: нет файла {hook_ref}")
-    if not (ROOT / "bin/tokensaver").is_file():
-        errors.append("нет bin/tokensaver")
+    if not (ROOT / "hooks/tokensaver.py").is_file():
+        errors.append("нет hooks/tokensaver.py")
+    if (ROOT / "bin").exists():
+        errors.append("в корне не должно быть bin/ (claude.ai не принимает плагины с bin/)")
     for e in errors:
         print("ERROR:", e, file=sys.stderr)
     if not errors:
@@ -89,9 +91,11 @@ def build(out):
     zpath, tpath = out / f"{base}.zip", out / f"{base}.tar.gz"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z, tarfile.open(tpath, "w:gz") as t:
         for f in files():
-            arc = f"{base}/{f.relative_to(ROOT).as_posix()}"
-            mode = 0o755 if f.relative_to(ROOT).as_posix() == "bin/tokensaver" else 0o644
-            info = zipfile.ZipInfo(arc, date_time=(2020, 1, 1, 0, 0, 0))
+            rel = f.relative_to(ROOT).as_posix()
+            arc = f"{base}/{rel}"  # tar.gz: с папкой-обёрткой
+            mode = 0o755 if f.relative_to(ROOT).as_posix() == "hooks/tokensaver.py" else 0o644
+            info = zipfile.ZipInfo(rel,  # zip: плоский, манифест в корне (требование claude.ai)
+                                    date_time=(2020, 1, 1, 0, 0, 0))
             info.external_attr = (mode | 0o100000) << 16
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, f.read_bytes())
@@ -99,6 +103,15 @@ def build(out):
             ti.mode, ti.uid, ti.gid, ti.uname, ti.gname, ti.mtime = mode, 0, 0, "", "", 0
             with open(f, "rb") as fh:
                 t.addfile(ti, fh)
+    with zipfile.ZipFile(zpath) as z:
+        names = z.namelist()
+        top = {n.split("/", 1)[0] for n in names}
+        if "bin" in top:
+            print(f"ERROR: в архиве есть bin/: {sorted(top)}", file=sys.stderr)
+            return 1
+        if ".claude-plugin/plugin.json" not in names:
+            print("ERROR: нет .claude-plugin/plugin.json", file=sys.stderr)
+            return 1
     sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (zpath, tpath))
     (out / "SHA256SUMS").write_text(sums, encoding="utf-8")
     print(sums, end="")

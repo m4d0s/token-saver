@@ -62,9 +62,10 @@ jobs:
           claude plugin install tokensaver@tokensaver
           \`\`\`
 
-          **Codex** — распакуйте архив ниже и выполните:
+          **Codex** — скачайте \`tokensaver-${VERSION}.tar.gz\` и выполните:
           \`\`\`
-          python3 tokensaver-${VERSION}/bin/tokensaver install-codex
+          tar xzf tokensaver-${VERSION}.tar.gz
+          python3 tokensaver-${VERSION}/hooks/tokensaver.py install-codex
           \`\`\`
           затем одобрите хуки командой \`/hooks\` в Codex.
 

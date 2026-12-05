@@ -23,7 +23,7 @@ def hooks_path() -> Path:
 
 
 def entry_script() -> Path:
-    return Path(__file__).resolve().parents[1] / "bin" / "tokensaver"
+    return Path(__file__).resolve().parents[1] / "hooks" / "tokensaver.py"
 
 
 def _cmd(script: Path, name: str) -> str:

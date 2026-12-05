@@ -4,14 +4,14 @@
       {
         "matcher": "^Bash$",
         "hooks": [
-          { "type": "command", "command": "python3 /ABSOLUTE/PATH/token-saver/bin/tokensaver hook codex-post-tool-use", "timeout": 10 }
+          { "type": "command", "command": "python3 /ABSOLUTE/PATH/token-saver/hooks/tokensaver.py hook codex-post-tool-use", "timeout": 10 }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 /ABSOLUTE/PATH/token-saver/bin/tokensaver hook codex-stop", "async": true, "timeout": 30 }
+          { "type": "command", "command": "python3 /ABSOLUTE/PATH/token-saver/hooks/tokensaver.py hook codex-stop", "async": true, "timeout": 30 }
         ]
       }
     ]
