@@ -179,6 +179,11 @@ def cmd_install_codex(uninstall: bool) -> int:
 
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    for stream in (sys.stdout, sys.stderr):  # Windows: консоль может быть не UTF-8
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
     if argv[:1] == ["run"]:
         rest = argv[1:]
         if rest[:1] == ["--"]:

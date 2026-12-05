@@ -125,7 +125,7 @@ class EngineTests(Base):
     def test_disabled_globally(self):
         with mock.patch.dict(os.environ, {"TOKENSAVER_DISABLE": "1"}):
             self.assertIsNone(engine.process_output(noisy_log(), "make", str(self.proj), "claude"))
-        (self.proj / ".tokensaver.json").write_text('{"enabled": false}')
+        (self.proj / ".tokensaver.json").write_text('{"enabled": false}', encoding="utf-8")
         self.assertIsNone(engine.process_output(noisy_log(), "make", str(self.proj), "claude"))
 
     def test_fail_open_on_internal_error(self):
@@ -252,7 +252,7 @@ class HookTests(Base):
         self.assertEqual(out["decision"], "block")
         self.assertTrue(out["reason"].startswith(hooks.CODEX_PREFIX))
         self.assertIn("ValueError: broken value 17", out["reason"])
-        (self.proj / ".tokensaver.json").write_text('{"codex_replace_output": false}')
+        (self.proj / ".tokensaver.json").write_text('{"codex_replace_output": false}', encoding="utf-8")
         self.assertIsNone(self.run_hook("codex-post-tool-use", payload))
         self.assertGreater(stats.summarize(stats.events(self.state()))["potential_chars_saved"], 0)
 
@@ -260,7 +260,7 @@ class HookTests(Base):
         tr = Path(self.tmp.name) / "t.jsonl"
         row = {"type": "assistant", "message": {"id": "m1", "usage": {
             "input_tokens": 5, "cache_creation_input_tokens": 100, "cache_read_input_tokens": 900, "output_tokens": 50}}}
-        tr.write_text(json.dumps(row) + "\n" + json.dumps(row) + "\n")  # дубль сообщения
+        tr.write_text(json.dumps(row) + "\n" + json.dumps(row) + "\n", encoding="utf-8")  # дубль сообщения
         self.run_hook("claude-stop", {"cwd": str(self.proj), "session_id": "s1", "transcript_path": str(tr)})
         s = stats.summarize(stats.events(self.state()))
         self.assertEqual(s["confirmed_usage"]["cache_read_input_tokens"], 900)
@@ -310,7 +310,7 @@ class AnalyzeTests(Base):
                 {"type": "tool_use", "id": f"t{i}", "name": "Read", "input": {"file_path": "/p/a.py"}}]}})
             rows.append({"type": "user", "message": {"content": [
                 {"type": "tool_result", "tool_use_id": f"t{i}", "content": [{"type": "text", "text": content}]}]}})
-        tr.write_text("\n".join(json.dumps(r) for r in rows) + "\nbroken\n")
+        tr.write_text("\n".join(json.dumps(r) for r in rows) + "\nbroken\n", encoding="utf-8")
         rep = analyze.transcript(str(tr), "claude")
         self.assertEqual(rep["tool_calls"], 3)
         self.assertEqual(rep["repeats"][0]["same_result_repeats"], 1)  # третий вызов: файл изменился
@@ -324,22 +324,22 @@ class AnalyzeTests(Base):
                          "call_id": f"c{i}", "arguments": json.dumps({"command": ["ls", "-la"]})}})
             rows.append({"type": "response_item", "payload": {"type": "function_call_output",
                          "call_id": f"c{i}", "output": "x" * 400}})
-        tr.write_text("\n".join(json.dumps(r) for r in rows))
+        tr.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
         rep = analyze.transcript(str(tr), "codex")
         self.assertEqual(rep["repeats"][0]["target"], "ls -la")
         self.assertEqual(rep["repeats"][0]["same_result_repeats"], 2)
 
     def test_instruction_duplicates_read_only(self):
         para = "Всегда запускай тесты командой make test перед коммитом изменений в репозиторий."
-        (self.proj / "CLAUDE.md").write_text(f"# Rules\n\n{para}\n\nUnique claude paragraph that is long enough.\n")
-        (self.proj / "AGENTS.md").write_text(f"{para}\n")
+        (self.proj / "CLAUDE.md").write_text(f"# Rules\n\n{para}\n\nUnique claude paragraph that is long enough.\n", encoding="utf-8")
+        (self.proj / "AGENTS.md").write_text(f"{para}\n", encoding="utf-8")
         (self.proj / "node_modules").mkdir()
-        (self.proj / "node_modules" / "AGENTS.md").write_text(para)
-        before = (self.proj / "CLAUDE.md").read_text()
+        (self.proj / "node_modules" / "AGENTS.md").write_text(para, encoding="utf-8")
+        before = (self.proj / "CLAUDE.md").read_text(encoding="utf-8")
         rep = analyze.instructions(self.proj)
         self.assertEqual(sorted(rep["files"]), ["AGENTS.md", "CLAUDE.md"])
         self.assertEqual(len(rep["duplicates"]), 1)
-        self.assertEqual((self.proj / "CLAUDE.md").read_text(), before)
+        self.assertEqual((self.proj / "CLAUDE.md").read_text(encoding="utf-8"), before)
 
 
 class CliTests(Base):
@@ -347,7 +347,7 @@ class CliTests(Base):
         script = "import sys\n" + "for i in range(3000): print('line', i)\n" + \
                  "print('FAILED test_x')\nsys.exit(3)\n"
         p = subprocess.run([sys.executable, str(ROOT / "bin" / "tokensaver"), "run", "--",
-                            sys.executable, "-c", script], cwd=str(self.proj), capture_output=True, text=True,
+                            sys.executable, "-c", script], cwd=str(self.proj), capture_output=True, text=True, encoding="utf-8",
                            env=dict(os.environ))
         self.assertEqual(p.returncode, 3)
         self.assertIn("FAILED test_x", p.stdout)
@@ -361,20 +361,20 @@ class CodexInstallTests(Base):
             {"matcher": "^Edit$", "hooks": [{"type": "command", "command": "echo mine"}]}]}}))
         codex_install.apply(True, path)
         codex_install.apply(True, path)
-        data = json.loads(path.read_text())["hooks"]
+        data = json.loads(path.read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(len(data["PostToolUse"]), 2)
         self.assertEqual(len(data["Stop"]), 1)
         self.assertIn("echo mine", json.dumps(data))
         codex_install.apply(False, path)
-        data = json.loads(path.read_text())["hooks"]
+        data = json.loads(path.read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(len(data["PostToolUse"]), 1)
         self.assertNotIn("Stop", data)
 
     def test_migrates_legacy_flat_format(self):
         path = Path(self.tmp.name) / "hooks.json"
-        path.write_text(json.dumps({"Stop": [{"hooks": [{"type": "command", "command": "echo x"}]}]}))
+        path.write_text(json.dumps({"Stop": [{"hooks": [{"type": "command", "command": "echo x"}]}]}), encoding="utf-8")
         codex_install.apply(True, path)
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         self.assertNotIn("Stop", {k for k in data if k != "hooks"})
         self.assertEqual(len(data["hooks"]["Stop"]), 2)
 
@@ -382,10 +382,10 @@ class CodexInstallTests(Base):
 class ReleaseScriptTests(unittest.TestCase):
     def test_manifests_consistent_and_build(self):
         script = ROOT / "scripts" / "release.py"
-        p = subprocess.run([sys.executable, str(script), "check"], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, str(script), "check"], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(p.returncode, 0, p.stderr)
         with tempfile.TemporaryDirectory() as d:
-            p = subprocess.run([sys.executable, str(script), "build", d], capture_output=True, text=True)
+            p = subprocess.run([sys.executable, str(script), "build", d], capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(p.returncode, 0, p.stderr)
             names = sorted(x.name for x in Path(d).iterdir())
             self.assertEqual(len(names), 3)

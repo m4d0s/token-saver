@@ -25,8 +25,8 @@ def load(rel):
 
 
 def versions():
-    init = re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "tokensaver/__init__.py").read_text())
-    pyproj = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.M)
+    init = re.search(r'__version__\s*=\s*"([^"]+)"', (ROOT / "tokensaver/__init__.py").read_text(encoding="utf-8"))
+    pyproj = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)
     return {
         ".claude-plugin/plugin.json": load(".claude-plugin/plugin.json").get("version"),
         ".codex-plugin/plugin.json": load(".codex-plugin/plugin.json").get("version"),
@@ -100,7 +100,7 @@ def build(out):
             with open(f, "rb") as fh:
                 t.addfile(ti, fh)
     sums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in (zpath, tpath))
-    (out / "SHA256SUMS").write_text(sums)
+    (out / "SHA256SUMS").write_text(sums, encoding="utf-8")
     print(sums, end="")
     return 0
 
