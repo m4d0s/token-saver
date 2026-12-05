@@ -1,0 +1,170 @@
+"""Командная строка TokenSaver.
+
+  tokensaver hook <name>        обработчик хука (вызывается платформой)
+  tokensaver run -- <команда>   выполнить команду и вывести сокращённый результат
+  tokensaver show <id|путь>     показать сохранённый оригинал полностью
+  tokensaver stats [--json]     статистика проекта: оценки и фактические токены раздельно
+  tokensaver status             настройки, состояние алгоритмов, рекомендации
+  tokensaver disable|enable [алгоритм]   выключить/включить (без алгоритма — весь плагин для проекта)
+  tokensaver clear              удалить сохранённые оригиналы и сбросить статистику проекта
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import List, Optional
+
+from . import __version__, adapt, config, engine, guard, hooks, project, stats, store
+
+
+def _state(cwd: Optional[str] = None):
+    root, branch = project.identify(cwd)
+    state = project.state_dir(root)
+    return root, branch, state
+
+
+def cmd_run(argv: List[str]) -> int:
+    if not argv:
+        print("usage: tokensaver run -- <command>", file=sys.stderr)
+        return 2
+    proc = subprocess.run(argv if len(argv) > 1 else argv[0], shell=len(argv) == 1,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    text = proc.stdout.decode("utf-8", "replace")
+    out = engine.process_output(text, " ".join(argv), os.getcwd(), "cli")
+    sys.stdout.write(out if out is not None else text)
+    if out is not None and not out.endswith("\n"):
+        sys.stdout.write("\n")
+    return proc.returncode
+
+
+def cmd_show(ref: str) -> int:
+    _, _, state = _state()
+    path = Path(ref) if os.path.sep in ref else store.find(state, ref)
+    if path is None or not path.exists():
+        print(f"оригинал не найден: {ref}", file=sys.stderr)
+        return 1
+    stats.record(state, {"event": "original_fetch", "platform": "cli", "original": str(path)})
+    sys.stdout.write(path.read_text(encoding="utf-8", errors="replace"))
+    return 0
+
+
+def cmd_stats(as_json: bool) -> int:
+    root, _, state = _state()
+    s = stats.summarize(stats.events(state))
+    if as_json:
+        print(json.dumps(s, ensure_ascii=False, indent=1))
+        return 0
+    print(f"Проект: {root}")
+    print("Сокращение вывода команд (ОЦЕНКА по объёму текста, не подтверждено платформой):")
+    print(f"  сокращено: {s['condensed']}, пропущено без изменений: {s['passthrough']}, ошибок: {s['errors']}")
+    print(f"  символов: {s['chars_before']} -> {s['chars_after']}  (~{s['est_tokens_saved']} токенов, оценка)")
+    print(f"  обращений к оригиналу: {s['original_fetches']} (доля {s['fetch_rate']:.0%})")
+    if s["potential_chars_saved"]:
+        print(f"  потенциально (режим измерения, Codex): ~{s['est_tokens_potential']} токенов")
+    if s["passthrough_reasons"]:
+        print("  причины пропуска: " + ", ".join(f"{k}={v}" for k, v in sorted(s["passthrough_reasons"].items())))
+    print(f"  накладные расходы плагина: {s['overhead_ms']:.0f} мс суммарно, 0 AI-вызовов")
+    print("Фактическое использование (ПОДТВЕРЖДЕНО журналами платформ):")
+    if s["confirmed_usage"]:
+        for k, v in sorted(s["confirmed_usage"].items()):
+            print(f"  {k}: {v}")
+        print(f"  сессий: {len(s['sessions'])}")
+    else:
+        print("  данных пока нет (появятся после завершения сессии)")
+    return 0
+
+
+def cmd_status() -> int:
+    root, branch, state = _state()
+    cfg = adapt.apply(config.load(root), state)
+    print(f"TokenSaver {__version__}; проект {root} (ветка {branch or '-'})")
+    print(f"Каталог состояния: {state}")
+    keys = ["enabled", "profile", "output_mode", "adaptation", "threshold_chars", "code_optimizer",
+            "codex_replace_output"]
+    for k in keys:
+        print(f"  {k}: {cfg.get(k)}")
+    g = guard.status(state)
+    print("Алгоритмы: " + (json.dumps(g, ensure_ascii=False) if g else "все активны"))
+    a = adapt.load(state)
+    if a.get("recommendation"):
+        print("Рекомендация: " + json.dumps(a["recommendation"], ensure_ascii=False))
+    return 0
+
+
+def cmd_toggle(enable: bool, alg: Optional[str]) -> int:
+    root, _, state = _state()
+    if alg:
+        guard.set_manual(state, alg, off=not enable)
+        print(f"{alg}: {'включён' if enable else 'выключен'}")
+        return 0
+    path = root / ".tokensaver.json"
+    data = {}
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            print(f"{path} повреждён, исправьте вручную", file=sys.stderr)
+            return 1
+    data["enabled"] = enable
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"TokenSaver для проекта {'включён' if enable else 'выключен'} ({path})")
+    return 0
+
+
+def cmd_clear() -> int:
+    _, _, state = _state()
+    n = store.clear(state)
+    for name in ("events.jsonl", "guard.json", "adapt.json"):
+        try:
+            (state / name).unlink()
+        except OSError:
+            pass
+    print(f"удалено оригиналов: {n}; статистика и состояние сброшены")
+    return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["run"]:
+        rest = argv[1:]
+        if rest[:1] == ["--"]:
+            rest = rest[1:]
+        return cmd_run(rest)
+    p = argparse.ArgumentParser(prog="tokensaver", description="TokenSaver: локальная экономия токенов")
+    p.add_argument("--version", action="version", version=__version__)
+    sub = p.add_subparsers(dest="cmd")
+    h = sub.add_parser("hook")
+    h.add_argument("name", choices=sorted(hooks.HANDLERS))
+    sh = sub.add_parser("show")
+    sh.add_argument("ref")
+    st = sub.add_parser("stats")
+    st.add_argument("--json", action="store_true")
+    sub.add_parser("status")
+    for name in ("enable", "disable"):
+        t = sub.add_parser(name)
+        t.add_argument("alg", nargs="?")
+    sub.add_parser("clear")
+    a = p.parse_args(argv)
+    if a.cmd == "hook":
+        return hooks.run(a.name)
+    if a.cmd == "show":
+        return cmd_show(a.ref)
+    if a.cmd == "stats":
+        return cmd_stats(a.json)
+    if a.cmd == "status":
+        return cmd_status()
+    if a.cmd in ("enable", "disable"):
+        return cmd_toggle(a.cmd == "enable", a.alg)
+    if a.cmd == "clear":
+        return cmd_clear()
+    p.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
