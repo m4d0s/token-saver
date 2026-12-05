@@ -4,7 +4,8 @@
 то есть платформа продолжает работать с исходными данными.
 
 Claude Code (docs: code.claude.com/docs/en/hooks):
-  PostToolUse(Bash)  -> hookSpecificOutput.updatedToolOutput с сокращённым stdout/stderr;
+  PostToolUse(Bash)  -> hookSpecificOutput.updatedToolOutput с сокращённым stdout/stderr
+                        и systemMessage — строка для человека «сокращено X → Y»;
   PostToolUse(Read)  -> учёт обращений к сохранённым оригиналам;
   Stop / SessionEnd  -> фактические токены из transcript_path (async).
 Codex (docs: developers.openai.com/codex/hooks):
@@ -63,18 +64,35 @@ def claude_post_tool_use(inp: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if not isinstance(resp.get("stdout"), str):
         return None
     cmd = _command(inp)
-    changed = False
+    sid = inp.get("session_id")
+    before = after = 0
     new_resp = dict(resp)
     for key in ("stdout", "stderr"):
         text = resp.get(key)
         if isinstance(text, str) and text:
-            out = engine.process_output(text, cmd, cwd, "claude")
+            out = engine.process_output(text, cmd, cwd, "claude", session_id=sid)
             if out is not None:
                 new_resp[key] = out
-                changed = True
-    if not changed:
+                before += len(text)
+                after += len(out)
+    if not before:
         return None
-    return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "updatedToolOutput": new_resp}}
+    result: Dict[str, Any] = {"hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                                     "updatedToolOutput": new_resp}}
+    _add_notice(result, cwd, sid, before, after)
+    return result
+
+
+def _add_notice(result: Dict[str, Any], cwd: Optional[str], sid: Any, before: int, after: int) -> None:
+    """Строка для человека (systemMessage): в контекст модели не попадает, токенов не тратит."""
+    try:
+        _, _, state, cfg = engine.context(cwd)
+        if not cfg.get("notify", True):
+            return
+        session = stats.summarize(stats.events(state, session_id=str(sid))) if sid else None
+        result["systemMessage"] = stats.notice(before, after, session)
+    except Exception:
+        pass
 
 
 def _record_session(inp: Dict[str, Any], platform: str) -> None:
@@ -118,12 +136,15 @@ def codex_post_tool_use(inp: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         return None
     _, _, _, cfg = engine.context(inp.get("cwd"))
     replace = bool(cfg.get("codex_replace_output"))
-    out = engine.process_output(text, _command(inp), inp.get("cwd"), "codex", dry_run=not replace)
+    sid = inp.get("session_id")
+    out = engine.process_output(text, _command(inp), inp.get("cwd"), "codex", dry_run=not replace, session_id=sid)
     if out is None or not replace:
         return None
     # Codex заменяет результат текстом reason; команда уже выполнена и не отменяется,
     # поэтому явно сообщаем модели, что это не запрет, а сокращённый вывод.
-    return {"decision": "block", "reason": CODEX_PREFIX + out}
+    result: Dict[str, Any] = {"decision": "block", "reason": CODEX_PREFIX + out}
+    _add_notice(result, inp.get("cwd"), sid, len(text), len(out))
+    return result
 
 
 def codex_stop(inp: Dict[str, Any]) -> None:

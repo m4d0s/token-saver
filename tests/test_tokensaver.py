@@ -267,6 +267,76 @@ class HookTests(Base):
         self.assertEqual(s["confirmed_usage"]["requests"], 1)
 
 
+class VisibilityTests(HookTests):
+    """Пользователь видит результат: уведомление, /tokensaver:stats, строка статуса."""
+
+    def payload(self, sid="s1"):
+        return {"hook_event_name": "PostToolUse", "tool_name": "Bash", "cwd": str(self.proj), "session_id": sid,
+                "tool_input": {"command": "pytest"}, "tool_response": {"stdout": noisy_log(), "stderr": ""}}
+
+    def test_claude_notice_shown_to_user(self):
+        out = self.run_hook("claude-post-tool-use", self.payload())
+        msg = out["systemMessage"]
+        self.assertTrue(msg.startswith("TokenSaver: вывод сокращён"))
+        self.assertIn("оценка", msg)
+        self.assertNotIn(msg, out["hookSpecificOutput"]["updatedToolOutput"]["stdout"])  # модели не уходит
+        out = self.run_hook("claude-post-tool-use", self.payload())
+        self.assertIn("за сессию", out["systemMessage"])
+        self.assertIn("в 2 выводах", out["systemMessage"])
+
+    def test_notice_can_be_disabled(self):
+        (self.proj / ".tokensaver.json").write_text('{"notify": false}', encoding="utf-8")
+        out = self.run_hook("claude-post-tool-use", self.payload())
+        self.assertNotIn("systemMessage", out)
+        self.assertIn("hookSpecificOutput", out)
+
+    def test_codex_notice(self):
+        p = self.payload()
+        p["tool_response"] = noisy_log()
+        out = self.run_hook("codex-post-tool-use", p)
+        self.assertIn("TokenSaver: вывод сокращён", out["systemMessage"])
+
+    def test_session_filter_and_brief(self):
+        self.run_hook("claude-post-tool-use", self.payload("a"))
+        self.run_hook("claude-post-tool-use", self.payload("b"))
+        self.run_hook("claude-post-tool-use", self.payload("b"))
+        st = self.state()
+        self.assertEqual(stats.summarize(stats.events(st))["condensed"], 3)
+        self.assertEqual(stats.summarize(stats.events(st, session_id="b"))["condensed"], 2)
+        self.assertIn("сокращений 2", stats.brief(stats.summarize(stats.events(st, session_id="b"))))
+        self.assertIn("пока ничего", stats.brief(stats.summarize([])))
+
+    def cli(self, *args, stdin=""):
+        return subprocess.run([sys.executable, str(ROOT / "hooks" / "tokensaver.py"), *args], cwd=str(self.proj),
+                              input=stdin, capture_output=True, text=True, encoding="utf-8", env=dict(os.environ))
+
+    def test_stats_command_output(self):
+        p = self.cli("stats")
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("пока ничего не сокращал", p.stdout)
+        self.run_hook("claude-post-tool-use", self.payload())
+        p = self.cli("stats")
+        self.assertIn("ОЦЕНКА", p.stdout)
+        self.assertIn("ПОДТВЕРЖДЕНО", p.stdout)
+        self.assertIn("сокращено: 1", p.stdout)
+        self.assertIn("сокращений 1", self.cli("stats", "--brief", "--session", "s1").stdout)
+
+    def test_statusline(self):
+        self.run_hook("claude-post-tool-use", self.payload())
+        p = self.cli("statusline", stdin=json.dumps({"session_id": "s1", "workspace": {"current_dir": str(self.proj)}}))
+        self.assertEqual(p.returncode, 0)
+        self.assertTrue(p.stdout.startswith("TokenSaver: сессия ~"))
+        self.assertIn("проект ~", p.stdout)
+        self.assertEqual(self.cli("statusline", stdin="garbage").returncode, 0)
+
+    def test_skills_call_existing_commands(self):
+        for name, cmd in (("stats", "stats"), ("status", "status")):
+            text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("---\n"))
+            self.assertIn("disable-model-invocation: true", text)
+            self.assertIn('${CLAUDE_PLUGIN_ROOT}/hooks/tokensaver.py" ' + cmd, text)
+
+
 class UsageTests(unittest.TestCase):
     def test_codex_rollout_last_total(self):
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as fh:

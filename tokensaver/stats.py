@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, Iterable, List
+from typing import Any, Dict, Iterable, List, Optional
 
 CHARS_PER_TOKEN = 4.0
 
@@ -26,7 +26,7 @@ def record(state: Path, event: Dict[str, Any]) -> None:
         fh.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 
-def events(state: Path, since: float = 0.0) -> List[Dict[str, Any]]:
+def events(state: Path, since: float = 0.0, session_id: Optional[str] = None) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     try:
         with open(state / "events.jsonl", "r", encoding="utf-8") as fh:
@@ -35,7 +35,9 @@ def events(state: Path, since: float = 0.0) -> List[Dict[str, Any]]:
                     ev = json.loads(line)
                 except ValueError:
                     continue
-                if isinstance(ev, dict) and ev.get("ts", 0) >= since:
+                if not isinstance(ev, dict) or ev.get("ts", 0) < since:
+                    continue
+                if session_id is None or ev.get("session_id") == session_id:
                     out.append(ev)
     except OSError:
         pass
@@ -79,3 +81,39 @@ def summarize(evs: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
                 usage[k] = usage.get(k, 0) + int(v)
     s["confirmed_usage"] = usage
     return s
+
+
+def num(n: float) -> str:
+    """12345 -> «12 345»."""
+    return f"{int(n):,}".replace(",", " ")
+
+
+def short(n: float) -> str:
+    """Компактная запись для строки статуса: 950, 12.3k, 1.2M."""
+    n = int(n)
+    if abs(n) >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M"
+    if abs(n) >= 10_000:
+        return f"{n / 1000:.0f}k"
+    if abs(n) >= 1000:
+        return f"{n / 1000:.1f}k"
+    return str(n)
+
+
+def brief(s: Dict[str, Any], scope: str = "") -> str:
+    """Одна строка для статуса/уведомления. Всё здесь — ОЦЕНКА (символы / 4)."""
+    label = f"TokenSaver{(' ' + scope) if scope else ''}"
+    if not s["condensed"]:
+        return f"{label}: пока ничего не сокращено"
+    return (f"{label}: ~{short(s['est_tokens_saved'])} ток. сэкономлено (оценка), "
+            f"сокращений {s['condensed']}")
+
+
+def notice(before: int, after: int, session: Optional[Dict[str, Any]] = None) -> str:
+    """Короткое уведомление после одного сокращения."""
+    pct = (1 - after / before) * 100 if before else 0
+    msg = (f"TokenSaver: вывод сокращён {num(before)} → {num(after)} симв. (−{pct:.0f}%, "
+           f"~{num(est_tokens(before - after))} ток., оценка)")
+    if session and session.get("condensed", 0) > 1:
+        msg += f"; за сессию ~{num(session['est_tokens_saved'])} ток. в {session['condensed']} выводах"
+    return msg

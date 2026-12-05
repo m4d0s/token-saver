@@ -3,7 +3,9 @@
   tokensaver hook <name>        обработчик хука (вызывается платформой)
   tokensaver run -- <команда>   выполнить команду и вывести сокращённый результат
   tokensaver show <id|путь>     показать сохранённый оригинал полностью
-  tokensaver stats [--json]     статистика проекта: оценки и фактические токены раздельно
+  tokensaver stats [--json] [--brief] [--session ID]
+                                статистика проекта: оценки и фактические токены раздельно
+  tokensaver statusline         одна строка для статус-строки Claude Code (JSON сессии из stdin)
   tokensaver status             настройки, состояние алгоритмов, рекомендации
   tokensaver disable|enable [алгоритм]   выключить/включить (без алгоритма — весь плагин для проекта)
   tokensaver analyze [--platform claude|codex] [--transcript путь] [--json]
@@ -56,16 +58,23 @@ def cmd_show(ref: str) -> int:
     return 0
 
 
-def cmd_stats(as_json: bool) -> int:
+def cmd_stats(as_json: bool, brief: bool = False, session: Optional[str] = None) -> int:
     root, _, state = _state()
-    s = stats.summarize(stats.events(state))
+    s = stats.summarize(stats.events(state, session_id=session))
     if as_json:
         print(json.dumps(s, ensure_ascii=False, indent=1))
         return 0
-    print(f"Проект: {root}")
+    if brief:
+        print(stats.brief(s, "(сессия)" if session else ""))
+        return 0
+    print(f"Проект: {root}" + (f", сессия {session}" if session else ""))
+    if not s["condensed"] and not s["passthrough"] and not s["potential_chars_saved"]:
+        print("TokenSaver пока ничего не сокращал: большие выводы команд (от "
+              f"{config.load(root).get('threshold_chars')} символов) ещё не встречались в этом проекте.")
     print("Сокращение вывода команд (ОЦЕНКА по объёму текста, не подтверждено платформой):")
     print(f"  сокращено: {s['condensed']}, пропущено без изменений: {s['passthrough']}, ошибок: {s['errors']}")
-    print(f"  символов: {s['chars_before']} -> {s['chars_after']}  (~{s['est_tokens_saved']} токенов, оценка)")
+    print(f"  символов: {stats.num(s['chars_before'])} -> {stats.num(s['chars_after'])}  "
+          f"(~{stats.num(s['est_tokens_saved'])} токенов сэкономлено, оценка)")
     print(f"  обращений к оригиналу: {s['original_fetches']} (доля {s['fetch_rate']:.0%})")
     if s["potential_chars_saved"]:
         print(f"  потенциально (режим измерения, Codex): ~{s['est_tokens_potential']} токенов")
@@ -82,11 +91,34 @@ def cmd_stats(as_json: bool) -> int:
     return 0
 
 
+def cmd_statusline() -> int:
+    """Строка статуса Claude Code: читает JSON сессии из stdin, никогда не падает."""
+    try:
+        data = json.loads(sys.stdin.read() or "{}")
+        data = data if isinstance(data, dict) else {}
+        ws = data.get("workspace") if isinstance(data.get("workspace"), dict) else {}
+        cwd = ws.get("current_dir") or data.get("cwd")
+        sid = data.get("session_id")
+        _, _, state = _state(cwd)
+        allev = stats.events(state)
+        total = stats.summarize(allev)
+        line = "TokenSaver: "
+        if sid:
+            sess = stats.summarize(e for e in allev if e.get("session_id") == sid)
+            line += f"сессия ~{stats.short(sess['est_tokens_saved'])} ток. · "
+        line += f"проект ~{stats.short(total['est_tokens_saved'])} ток. (оценка)"
+        print(line)
+    except Exception:
+        print("TokenSaver")
+    return 0
+
+
 def cmd_status() -> int:
     root, branch, state = _state()
     cfg = adapt.apply(config.load(root), state)
     print(f"TokenSaver {__version__}; проект {root} (ветка {branch or '-'})")
     print(f"Каталог состояния: {state}")
+    print(f"Плагин: {Path(__file__).resolve().parents[1]}")
     keys = ["enabled", "profile", "output_mode", "adaptation", "threshold_chars", "code_optimizer",
             "codex_replace_output"]
     for k in keys:
@@ -198,6 +230,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     sh.add_argument("ref")
     st = sub.add_parser("stats")
     st.add_argument("--json", action="store_true")
+    st.add_argument("--brief", action="store_true")
+    st.add_argument("--session")
+    sub.add_parser("statusline")
     sub.add_parser("status")
     for name in ("enable", "disable"):
         t = sub.add_parser(name)
@@ -215,7 +250,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if a.cmd == "show":
         return cmd_show(a.ref)
     if a.cmd == "stats":
-        return cmd_stats(a.json)
+        return cmd_stats(a.json, a.brief, a.session)
+    if a.cmd == "statusline":
+        return cmd_statusline()
     if a.cmd == "status":
         return cmd_status()
     if a.cmd in ("enable", "disable"):
