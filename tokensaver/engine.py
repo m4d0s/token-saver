@@ -61,7 +61,8 @@ def process_output(text: str, command: str, cwd: Optional[str], platform: str,
         res = condense.condense(text, cfg)
         if res is None:
             return passthrough("not_condensable")
-        bad = condense.verify(text, res.text, int(cfg["min_saving_pct"]))
+        bad = condense.verify(text, res.text, int(cfg["min_saving_pct"]),
+                             bool(cfg.get("fold_library_frames", True)))
         if bad:
             if bad != "insufficient_saving":
                 guard.problem(state, ALG, bad)

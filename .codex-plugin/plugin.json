@@ -1,6 +1,6 @@
 {
   "name": "tokensaver",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Локальная экономия токенов: сокращение больших выводов команд с сохранением оригинала и статистика фактического расхода",
   "author": { "name": "m4d0s" },
   "repository": "https://github.com/m4d0s/token-saver",
