@@ -118,6 +118,7 @@ def cmd_status() -> int:
     cfg = adapt.apply(config.load(root), state)
     print(f"TokenSaver {__version__}; проект {root} (ветка {branch or '-'})")
     print(f"Каталог состояния: {state}")
+    print(f"Плагин: {Path(__file__).resolve().parents[1]}")
     keys = ["enabled", "profile", "output_mode", "adaptation", "threshold_chars", "code_optimizer",
             "codex_replace_output"]
     for k in keys:
