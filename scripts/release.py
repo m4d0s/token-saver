@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INCLUDE = [".claude-plugin", ".codex-plugin", "hooks", "tokensaver", "integrations",
+INCLUDE = [".claude-plugin", ".codex-plugin", "hooks", "skills", "tokensaver", "integrations",
            "docs", "README.md", "pyproject.toml"]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
 
@@ -61,6 +61,9 @@ def check():
         errors.append(f".codex-plugin/plugin.json: нет файла {hook_ref}")
     if not (ROOT / "hooks/tokensaver.py").is_file():
         errors.append("нет hooks/tokensaver.py")
+    for skill in ("stats", "status"):
+        if not (ROOT / "skills" / skill / "SKILL.md").is_file():
+            errors.append(f"нет skills/{skill}/SKILL.md (команда /tokensaver:{skill})")
     if (ROOT / "bin").exists():
         errors.append("в корне не должно быть bin/ (claude.ai не принимает плагины с bin/)")
     for e in errors:

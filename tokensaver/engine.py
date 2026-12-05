@@ -30,7 +30,7 @@ def footer(path: Path, before: int, after: int) -> str:
 
 
 def process_output(text: str, command: str, cwd: Optional[str], platform: str,
-                   dry_run: bool = False) -> Optional[str]:
+                   dry_run: bool = False, session_id: Optional[str] = None) -> Optional[str]:
     """Вернуть сокращённый текст или None, если нужно отдать оригинал.
 
     dry_run=True: ничего не подменяем, только считаем потенциальную экономию.
@@ -40,6 +40,8 @@ def process_output(text: str, command: str, cwd: Optional[str], platform: str,
     try:
         root, branch, state, cfg = context(cwd)
         base = {"platform": platform, "alg": ALG, "branch": branch, "chars_before": len(text)}
+        if session_id:
+            base["session_id"] = str(session_id)
 
         def passthrough(reason: str) -> None:
             stats.record(state, dict(base, event="passthrough", reason=reason,
