@@ -1,0 +1,11 @@
+{
+  "name": "tokensaver",
+  "owner": { "name": "m4d0s" },
+  "plugins": [
+    {
+      "name": "tokensaver",
+      "source": "./",
+      "description": "Локальная экономия токенов для Claude Code"
+    }
+  ]
+}
