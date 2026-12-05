@@ -23,11 +23,12 @@ DEFAULTS: Dict[str, Any] = {
     "adaptation": "auto",
     # Code Optimizer выключен по умолчанию (ТЗ, раздел 9). В V1 не реализован.
     "code_optimizer": False,
-    # Codex: заменять ли вывод команд сокращённым. По умолчанию нет:
-    # Codex умеет заменить результат только через decision=block (см. docs/RESEARCH.md).
-    "codex_replace_output": False,
+    # Codex: заменять ли вывод команд сокращённым. Codex умеет заменить результат
+    # только штатным decision=block с текстом (см. docs/RESEARCH.md). Текст явно
+    # говорит модели, что команда выполнена. False = только измерение.
+    "codex_replace_output": True,
     # Сколько хранить оригиналы (дней) и максимальный объём хранилища на проект (МБ).
-    "originals_retention_days": 7,
+    "originals_retention_days": 14,
     "originals_max_mb": 200,
 }
 

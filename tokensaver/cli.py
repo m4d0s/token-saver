@@ -6,6 +6,8 @@
   tokensaver stats [--json]     статистика проекта: оценки и фактические токены раздельно
   tokensaver status             настройки, состояние алгоритмов, рекомендации
   tokensaver disable|enable [алгоритм]   выключить/включить (без алгоритма — весь плагин для проекта)
+  tokensaver analyze [--platform claude|codex] [--transcript путь] [--json]
+                                повторные чтения/команды и дубли инструкций (только отчёт)
   tokensaver clear              удалить сохранённые оригиналы и сбросить статистику проекта
 """
 
@@ -19,7 +21,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, adapt, config, engine, guard, hooks, project, stats, store
+from . import __version__, adapt, analyze, config, engine, guard, hooks, project, stats, store
 
 
 def _state(cwd: Optional[str] = None):
@@ -116,6 +118,39 @@ def cmd_toggle(enable: bool, alg: Optional[str]) -> int:
     return 0
 
 
+def cmd_analyze(platform: str, transcript: Optional[str], as_json: bool) -> int:
+    root, _, _ = _state()
+    path = transcript or analyze.latest_transcript(root, platform)
+    report = {"project": str(root), "transcript": path,
+              "session": analyze.transcript(path, platform) if path else {},
+              "instructions": analyze.instructions(root)}
+    if as_json:
+        print(json.dumps(report, ensure_ascii=False, indent=1))
+        return 0
+    print(f"Проект: {root}")
+    print("Все объёмы ниже — ОЦЕНКА (символы / 4). Ничего не изменено.")
+    sess = report["session"]
+    if not path:
+        print(f"Журнал сессии {platform} для проекта не найден (укажите --transcript).")
+    elif not sess:
+        print(f"Журнал {path} не удалось разобрать.")
+    else:
+        print(f"Сессия: {path}")
+        print(f"  вызовов инструментов: {sess['tool_calls']}, результаты ~{sess['est_tool_result_tokens']} токенов")
+        print(f"  повторы с тем же результатом: ~{sess['est_repeat_tokens']} токенов")
+        for r in sess["repeats"][:10]:
+            kind = "файл" if r["kind"] == "read" else "команда"
+            print(f"    {kind}: {r['target'][:90]}  вызовов {r['calls']}, повторов {r['same_result_repeats']}, ~{r['est_tokens']} ток.")
+    ins = report["instructions"]
+    print(f"Файлы инструкций: {len(ins['files'])}")
+    for f, t in ins["files"].items():
+        print(f"  {f}: ~{t} токенов")
+    print(f"  повторяющиеся абзацы: {len(ins['duplicates'])}, лишних ~{ins['est_duplicate_tokens']} токенов на загрузку")
+    for d in ins["duplicates"][:10]:
+        print(f"    [{', '.join(d['files'])}] {d['preview']}")
+    return 0
+
+
 def cmd_clear() -> int:
     _, _, state = _state()
     n = store.clear(state)
@@ -148,6 +183,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     for name in ("enable", "disable"):
         t = sub.add_parser(name)
         t.add_argument("alg", nargs="?")
+    an = sub.add_parser("analyze")
+    an.add_argument("--platform", choices=["claude", "codex"], default="claude")
+    an.add_argument("--transcript")
+    an.add_argument("--json", action="store_true")
     sub.add_parser("clear")
     a = p.parse_args(argv)
     if a.cmd == "hook":
@@ -160,6 +199,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_status()
     if a.cmd in ("enable", "disable"):
         return cmd_toggle(a.cmd == "enable", a.alg)
+    if a.cmd == "analyze":
+        return cmd_analyze(a.platform, a.transcript, a.json)
     if a.cmd == "clear":
         return cmd_clear()
     p.print_help()

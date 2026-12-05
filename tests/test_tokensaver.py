@@ -18,7 +18,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tokensaver import adapt, condense, config, engine, guard, hooks, project, stats, store, usage  # noqa: E402
+from tokensaver import adapt, analyze, condense, config, engine, guard, hooks, project, stats, store, usage  # noqa: E402
 
 PARAMS = dict(config.PROFILES["balanced"])
 
@@ -245,14 +245,16 @@ class HookTests(Base):
                                                "tool_input": {"file_path": path}})
         self.assertEqual(stats.summarize(stats.events(self.state()))["original_fetches"], 1)
 
-    def test_codex_measure_only_by_default(self):
+    def test_codex_replace_and_measure_only(self):
         payload = {"tool_name": "Bash", "cwd": str(self.proj), "tool_input": {"command": "cargo build"},
                    "tool_response": noisy_log()}
-        self.assertIsNone(self.run_hook("codex-post-tool-use", payload))
-        (self.proj / ".tokensaver.json").write_text('{"codex_replace_output": true}')
         out = self.run_hook("codex-post-tool-use", payload)
         self.assertEqual(out["decision"], "block")
+        self.assertTrue(out["reason"].startswith(hooks.CODEX_PREFIX))
         self.assertIn("ValueError: broken value 17", out["reason"])
+        (self.proj / ".tokensaver.json").write_text('{"codex_replace_output": false}')
+        self.assertIsNone(self.run_hook("codex-post-tool-use", payload))
+        self.assertGreater(stats.summarize(stats.events(self.state()))["potential_chars_saved"], 0)
 
     def test_stop_records_confirmed_usage(self):
         tr = Path(self.tmp.name) / "t.jsonl"
@@ -297,6 +299,47 @@ class NoNetworkNoAI(Base):
             src = f.read_text(encoding="utf-8")
             for b in banned:
                 self.assertNotIn(f"import {b}", src, f"{f.name} imports {b}")
+
+
+class AnalyzeTests(Base):
+    def test_claude_repeated_reads(self):
+        tr = Path(self.tmp.name) / "t.jsonl"
+        rows = []
+        for i, content in enumerate(["AAA" * 100, "AAA" * 100, "BBB" * 100]):
+            rows.append({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": f"t{i}", "name": "Read", "input": {"file_path": "/p/a.py"}}]}})
+            rows.append({"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": f"t{i}", "content": [{"type": "text", "text": content}]}]}})
+        tr.write_text("\n".join(json.dumps(r) for r in rows) + "\nbroken\n")
+        rep = analyze.transcript(str(tr), "claude")
+        self.assertEqual(rep["tool_calls"], 3)
+        self.assertEqual(rep["repeats"][0]["same_result_repeats"], 1)  # третий вызов: файл изменился
+        self.assertEqual(rep["est_repeat_tokens"], 75)
+
+    def test_codex_repeated_commands(self):
+        tr = Path(self.tmp.name) / "r.jsonl"
+        rows = []
+        for i in range(3):
+            rows.append({"type": "response_item", "payload": {"type": "function_call", "name": "shell",
+                         "call_id": f"c{i}", "arguments": json.dumps({"command": ["ls", "-la"]})}})
+            rows.append({"type": "response_item", "payload": {"type": "function_call_output",
+                         "call_id": f"c{i}", "output": "x" * 400}})
+        tr.write_text("\n".join(json.dumps(r) for r in rows))
+        rep = analyze.transcript(str(tr), "codex")
+        self.assertEqual(rep["repeats"][0]["target"], "ls -la")
+        self.assertEqual(rep["repeats"][0]["same_result_repeats"], 2)
+
+    def test_instruction_duplicates_read_only(self):
+        para = "Всегда запускай тесты командой make test перед коммитом изменений в репозиторий."
+        (self.proj / "CLAUDE.md").write_text(f"# Rules\n\n{para}\n\nUnique claude paragraph that is long enough.\n")
+        (self.proj / "AGENTS.md").write_text(f"{para}\n")
+        (self.proj / "node_modules").mkdir()
+        (self.proj / "node_modules" / "AGENTS.md").write_text(para)
+        before = (self.proj / "CLAUDE.md").read_text()
+        rep = analyze.instructions(self.proj)
+        self.assertEqual(sorted(rep["files"]), ["AGENTS.md", "CLAUDE.md"])
+        self.assertEqual(len(rep["duplicates"]), 1)
+        self.assertEqual((self.proj / "CLAUDE.md").read_text(), before)
 
 
 class CliTests(Base):

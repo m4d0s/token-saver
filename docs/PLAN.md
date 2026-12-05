@@ -8,7 +8,8 @@ Claude Code ──hooks/hooks.json──┐                 ┌── condense.p
 Codex ──~/.codex/hooks.json─────┘  (адаптеры)     ├── guard.py     предохранители алгоритмов
                                                   ├── stats.py     события, оценки
 CLI: tokensaver run/show/stats/status/…           ├── adapt.py     адаптация порога
-                                                  └── usage.py     фактические токены из журналов
+                                                  ├── usage.py     фактические токены из журналов
+                                                  └── analyze.py   отчёт о повторах и дублях (без вмешательства)
 ```
 
 - Язык: Python ≥ 3.9, только стандартная библиотека. Ни сети, ни AI-вызовов (проверяется тестом).
@@ -21,7 +22,7 @@ CLI: tokensaver run/show/stats/status/…           ├── adapt.py     ад�
 Событие статистики (`events.jsonl`):
 `{"ts", "event": condensed|passthrough|potential|error|original_fetch|session_usage, "platform", "alg", "chars_before", "chars_after", "reason", "ms", "usage", "confirmed"}`
 
-Настройки по умолчанию: profile=balanced, output_mode=adaptive, adaptation=auto, code_optimizer=false, codex_replace_output=false, threshold 8000 символов (адаптация 4000–40000).
+Настройки по умолчанию: profile=balanced, output_mode=adaptive, adaptation=auto, code_optimizer=false, codex_replace_output=true, хранение оригиналов 14 дней / 200 МБ, threshold 8000 символов (адаптация 4000–40000).
 
 ## Этапы
 
@@ -29,10 +30,10 @@ CLI: tokensaver run/show/stats/status/…           ├── adapt.py     ад�
 |---|---|---|
 | 1 | Исследование, отчёт `docs/RESEARCH.md` | сделано, ждёт согласования |
 | 2 | Архитектура и план (этот файл) | сделано, ждёт согласования |
-| 3 | Минимальный прототип: ядро сокращения вывода, хранилище, предохранители, статистика, плагин Claude Code, хуки Codex в режиме измерения, CLI, 30 тестов | сделано в этом PR |
-| 4a | Проверка на живом Claude Code: реальная форма `tool_response` для Bash с выводом > 30 000 символов, скорость хука | далее |
-| 4b | Проверка на живом Codex: форма `tool_response`, `token_count` в rollout, решение по `decision: block` | нужен Codex у владельца |
-| 4c | Анализ transcript: частота повторных чтений файлов и дублей контекста → решение, нужен ли кеш Read | после 4a |
+| 3 | Минимальный прототип: ядро сокращения вывода, хранилище, предохранители, статистика, плагин Claude Code, хуки Codex, CLI | сделано |
+| 4c | `tokensaver analyze`: повторные чтения файлов/команды в журнале сессии и дубли абзацев в CLAUDE.md/AGENTS.md (только отчёт) | сделано |
+| 4a | Проверка на живом Claude Code: форма `tool_response` для Bash > 30 000 символов, скорость хука | отложено владельцем |
+| 4b | Проверка на живом Codex: форма `tool_response`, `token_count` в rollout, поведение `decision: block` | отложено владельцем |
 | 4d | Отчёт экономии: сравнение одинаковых сценариев с плагином и без (A/B по usage из transcript) | после 4a |
 | 5 | Стабилизация, документация установки/отключения, отчёт готовности V1 | финал |
 

@@ -8,10 +8,9 @@ Claude Code (docs: code.claude.com/docs/en/hooks):
   PostToolUse(Read)  -> учёт обращений к сохранённым оригиналам;
   Stop / SessionEnd  -> фактические токены из transcript_path (async).
 Codex (docs: developers.openai.com/codex/hooks):
-  PostToolUse(Bash)  -> по умолчанию только измерение потенциальной экономии (dry run).
-                        Codex не умеет подменить результат произвольным значением,
-                        только decision=block с текстом; это включается
-                        настройкой codex_replace_output=true после согласования.
+  PostToolUse(Bash)  -> сокращённый вывод через decision=block (единственный штатный
+                        способ заменить результат в Codex); текст начинается с пометки,
+                        что команда выполнена. codex_replace_output=false — только измерение.
   Stop / SessionEnd  -> фактические токены из rollout-файла (transcript_path).
 """
 
@@ -107,6 +106,10 @@ def _codex_text(resp: Any) -> Optional[str]:
     return None
 
 
+CODEX_PREFIX = ("[TokenSaver: команда ВЫПОЛНЕНА, это не блокировка. "
+                "Ниже её вывод, сокращённый без потери ошибок и итогов.]\n")
+
+
 def codex_post_tool_use(inp: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if inp.get("tool_name") != "Bash":
         return None
@@ -118,8 +121,9 @@ def codex_post_tool_use(inp: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     out = engine.process_output(text, _command(inp), inp.get("cwd"), "codex", dry_run=not replace)
     if out is None or not replace:
         return None
-    # Codex заменяет результат текстом reason; команда уже выполнена и не отменяется.
-    return {"decision": "block", "reason": out}
+    # Codex заменяет результат текстом reason; команда уже выполнена и не отменяется,
+    # поэтому явно сообщаем модели, что это не запрет, а сокращённый вывод.
+    return {"decision": "block", "reason": CODEX_PREFIX + out}
 
 
 def codex_stop(inp: Dict[str, Any]) -> None:
