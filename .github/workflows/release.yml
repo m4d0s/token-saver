@@ -1,0 +1,77 @@
+name: Release
+
+# После merge в main: если версии из plugin.json ещё нет в тегах — собрать архивы
+# и опубликовать GitHub Release v<версия>. Чтобы выпустить новый релиз, поднимите
+# версию (python scripts/release.py version показывает текущую) в PR.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Определить версию
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver=$(python scripts/release.py version)
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if gh release view "v$ver" >/dev/null 2>&1 || git rev-parse -q --verify "refs/tags/v$ver" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Релиз v$ver уже существует — пропускаем (поднимите версию для нового релиза)."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Собрать архивы
+        if: steps.v.outputs.exists == 'false'
+        run: python scripts/release.py build dist
+      - name: Опубликовать релиз
+        if: steps.v.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          prerelease=""
+          case "$VERSION" in *-*) prerelease="--prerelease";; esac
+          cat > notes.md <<NOTES
+          ## Установка
+
+          **Claude Code**
+          \`\`\`
+          claude plugin marketplace add ${{ github.repository }}#v${VERSION}
+          claude plugin install tokensaver@tokensaver
+          \`\`\`
+
+          **Codex** — распакуйте архив ниже и выполните:
+          \`\`\`
+          python3 tokensaver-${VERSION}/bin/tokensaver install-codex
+          \`\`\`
+          затем одобрите хуки командой \`/hooks\` в Codex.
+
+          Целостность архивов: \`SHA256SUMS\`.
+
+          ## Изменения
+          NOTES
+          gh release create "v$VERSION" dist/* \
+            --target "$GITHUB_SHA" --title "TokenSaver v$VERSION" \
+            --notes-file notes.md --generate-notes $prerelease

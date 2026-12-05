@@ -18,7 +18,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tokensaver import adapt, analyze, condense, config, engine, guard, hooks, project, stats, store, usage  # noqa: E402
+from tokensaver import codex_install, adapt, analyze, condense, config, engine, guard, hooks, project, stats, store, usage  # noqa: E402
 
 PARAMS = dict(config.PROFILES["balanced"])
 
@@ -352,6 +352,44 @@ class CliTests(Base):
         self.assertEqual(p.returncode, 3)
         self.assertIn("FAILED test_x", p.stdout)
         self.assertIn("Полный вывод:", p.stdout)
+
+
+class CodexInstallTests(Base):
+    def test_install_merges_and_is_idempotent(self):
+        path = Path(self.tmp.name) / "hooks.json"
+        path.write_text(json.dumps({"hooks": {"PostToolUse": [
+            {"matcher": "^Edit$", "hooks": [{"type": "command", "command": "echo mine"}]}]}}))
+        codex_install.apply(True, path)
+        codex_install.apply(True, path)
+        data = json.loads(path.read_text())["hooks"]
+        self.assertEqual(len(data["PostToolUse"]), 2)
+        self.assertEqual(len(data["Stop"]), 1)
+        self.assertIn("echo mine", json.dumps(data))
+        codex_install.apply(False, path)
+        data = json.loads(path.read_text())["hooks"]
+        self.assertEqual(len(data["PostToolUse"]), 1)
+        self.assertNotIn("Stop", data)
+
+    def test_migrates_legacy_flat_format(self):
+        path = Path(self.tmp.name) / "hooks.json"
+        path.write_text(json.dumps({"Stop": [{"hooks": [{"type": "command", "command": "echo x"}]}]}))
+        codex_install.apply(True, path)
+        data = json.loads(path.read_text())
+        self.assertNotIn("Stop", {k for k in data if k != "hooks"})
+        self.assertEqual(len(data["hooks"]["Stop"]), 2)
+
+
+class ReleaseScriptTests(unittest.TestCase):
+    def test_manifests_consistent_and_build(self):
+        script = ROOT / "scripts" / "release.py"
+        p = subprocess.run([sys.executable, str(script), "check"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        with tempfile.TemporaryDirectory() as d:
+            p = subprocess.run([sys.executable, str(script), "build", d], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            names = sorted(x.name for x in Path(d).iterdir())
+            self.assertEqual(len(names), 3)
+            self.assertIn("SHA256SUMS", names)
 
 
 if __name__ == "__main__":
