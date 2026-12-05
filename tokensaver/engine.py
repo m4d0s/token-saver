@@ -110,7 +110,7 @@ def note_original_fetch(path: str, cwd: Optional[str], platform: str) -> None:
     """Учесть, что модель открыла сохранённый оригинал (сигнал для адаптации)."""
     try:
         _, _, state, _ = context(cwd)
-        if str(store.originals_dir(state)) in str(Path(path).resolve()):
+        if str(store.originals_dir(state).resolve()) in str(Path(path).resolve()):
             stats.record(state, {"event": "original_fetch", "platform": platform, "original": path})
     except Exception:
         pass

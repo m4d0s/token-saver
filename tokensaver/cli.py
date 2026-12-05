@@ -9,6 +9,7 @@
   tokensaver analyze [--platform claude|codex] [--transcript путь] [--json]
                                 повторные чтения/команды и дубли инструкций (только отчёт)
   tokensaver clear              удалить сохранённые оригиналы и сбросить статистику проекта
+  tokensaver install-codex [--uninstall]   подключить/отключить хуки в ~/.codex/hooks.json
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, adapt, analyze, config, engine, guard, hooks, project, stats, store
+from . import __version__, adapt, codex_install, analyze, config, engine, guard, hooks, project, stats, store
 
 
 def _state(cwd: Optional[str] = None):
@@ -163,8 +164,26 @@ def cmd_clear() -> int:
     return 0
 
 
+def cmd_install_codex(uninstall: bool) -> int:
+    try:
+        path = codex_install.apply(install=not uninstall)
+    except (OSError, ValueError) as exc:
+        print(f"не удалось обновить hooks.json: {exc}", file=sys.stderr)
+        return 1
+    if uninstall:
+        print(f"хуки TokenSaver удалены из {path}")
+    else:
+        print(f"хуки TokenSaver записаны в {path}\nоткройте Codex и одобрите их командой /hooks")
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    for stream in (sys.stdout, sys.stderr):  # Windows: консоль может быть не UTF-8
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
     if argv[:1] == ["run"]:
         rest = argv[1:]
         if rest[:1] == ["--"]:
@@ -188,6 +207,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     an.add_argument("--transcript")
     an.add_argument("--json", action="store_true")
     sub.add_parser("clear")
+    ci = sub.add_parser("install-codex")
+    ci.add_argument("--uninstall", action="store_true")
     a = p.parse_args(argv)
     if a.cmd == "hook":
         return hooks.run(a.name)
@@ -203,6 +224,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return cmd_analyze(a.platform, a.transcript, a.json)
     if a.cmd == "clear":
         return cmd_clear()
+    if a.cmd == "install-codex":
+        return cmd_install_codex(a.uninstall)
     p.print_help()
     return 0
 

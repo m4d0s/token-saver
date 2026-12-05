@@ -24,10 +24,30 @@ claude plugin install tokensaver@tokensaver
 Или для локальной проверки: `claude --plugin-dir /путь/к/token-saver`.
 
 ### Codex
-Скопируйте `integrations/codex/hooks.json` в `~/.codex/hooks.json` (или объедините с существующим),
-замените `/ABSOLUTE/PATH` на путь к репозиторию и одобрите хуки командой `/hooks` в Codex.
+Скачайте архив из [последнего релиза](https://github.com/m4d0s/token-saver/releases/latest),
+распакуйте и выполните:
+```bash
+python3 tokensaver-<версия>/bin/tokensaver install-codex   # добавляет хуки в ~/.codex/hooks.json
+```
+Затем откройте Codex и одобрите хуки командой `/hooks` (хуки не запускаются без одобрения).
+Команда сохраняет ваши прежние хуки и безопасна при повторном запуске (после обновления архива
+запустите её снова, чтобы путь указывал на новую версию). Убрать: `install-codex --uninstall`.
+Архив содержит и `.codex-plugin/plugin.json` с хуками (`$PLUGIN_ROOT`) для установки как плагина Codex,
+но этот путь по документации не проверялся — основной способ выше. Вручную: `integrations/codex/hooks.json`.
 Codex заменяет вывод только штатным `decision: block`, поэтому сокращённый вывод начинается с пометки
 «команда ВЫПОЛНЕНА, это не блокировка». Режим «только измерение»: `"codex_replace_output": false`.
+
+### Без маркетплейса (любая платформа)
+Из архива релиза для одного сеанса Claude Code: `claude --plugin-dir ./tokensaver-<версия>`.
+
+## Релизы
+- На каждый PR работает CI (`.github/workflows/ci.yml`): тесты на Linux/macOS/Windows, проверка версий и манифестов,
+  пробная сборка, `claude plugin validate`.
+- После merge в `main` workflow `Release` повторяет проверки и, если версии из `plugin.json` ещё нет среди тегов,
+  собирает `tokensaver-<версия>.zip`, `.tar.gz`, `SHA256SUMS` и публикует GitHub Release `v<версия>` с заметками.
+- Чтобы выпустить новую версию, поднимите её в PR одновременно в `.claude-plugin/plugin.json`,
+  `.codex-plugin/plugin.json`, `tokensaver/__init__.py` и `pyproject.toml` (CI проверит, что они совпадают).
+  Без повышения версии релиз не создаётся (Claude Code тоже не обновляет плагин без смены версии).
 
 ## Команды
 ```bash
