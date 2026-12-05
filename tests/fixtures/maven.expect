@@ -1,0 +1,7 @@
+java.lang.IllegalStateException: Inventory not reserved for sku=AB-17
+	at com.acme.shop.inventory.Reservations.require(Reservations.java:44)
+	at com.acme.shop.OrderService.create(OrderService.java:120)
+	at com.acme.shop.OrderServiceTest.createOrder(OrderServiceTest.java:58)
+[ERROR]   OrderServiceTest.createOrder:58 IllegalState Inventory not reserved for sku=AB-17
+[ERROR] Tests run: 240, Failures: 0, Errors: 1, Skipped: 3
+[INFO] BUILD FAILURE

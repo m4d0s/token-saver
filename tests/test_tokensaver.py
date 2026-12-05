@@ -107,6 +107,66 @@ class CondenseTests(unittest.TestCase):
         self.assertIn("ошибка: error ✗", res.text)
 
 
+class QualityFixturesTests(unittest.TestCase):
+    """Эталонные логи (tests/fixtures): нужные строки остаются дословно при любом профиле."""
+
+    FIX = ROOT / "tests" / "fixtures"
+
+    def test_fixtures_keep_required_lines(self):
+        logs = sorted(self.FIX.glob("*.log"))
+        self.assertGreaterEqual(len(logs), 6)
+        for prof, params in config.PROFILES.items():
+            for log in logs:
+                with self.subTest(profile=prof, log=log.stem):
+                    text = log.read_text(encoding="utf-8")
+                    expect = [ln for ln in log.with_suffix(".expect").read_text(encoding="utf-8").splitlines() if ln]
+                    res = condense.condense(text, dict(params))
+                    self.assertIsNotNone(res)
+                    self.assertIsNone(condense.verify(text, res.text, params["min_saving_pct"]))
+                    present = set(res.text.splitlines())
+                    self.assertEqual([e for e in expect if e not in present], [])
+                    self.assertLess(len(res.text), len(text) * 0.6)
+
+    def test_omission_note_reports_levels_and_alarms(self):
+        lines = [f"2026-01-01 INFO step {i}" for i in range(300)] + ["FATAL: disk full"]
+        res = condense.condense("\n".join(lines), PARAMS)
+        notes = [ln for ln in res.text.splitlines() if "пропущено строк" in ln]
+        self.assertTrue(notes)
+        self.assertIn("INFO", notes[0])
+        self.assertIn("ошибок и предупреждений среди них нет", notes[0])
+        self.assertIn("FATAL: disk full", res.text)
+
+    def test_library_frames_folded_project_frames_kept(self):
+        sp = "/v/lib/python3.12/site-packages"
+        tb = ["Traceback (most recent call last):", '  File "/p/app/main.py", line 3, in <module>', "    run()"]
+        for k in range(5):
+            tb += [f'  File "{sp}/lib/x.py", line {k}, in f{k}', f"    g{k}()"]
+        tb += [f'  File "{sp}/lib/last.py", line 9, in boom', "    raise ValueError(1)", "ValueError: 1"]
+        text = "\n".join([f"noise line {i}" for i in range(200)] + tb + ["1 failed in 0.1s"])
+        res = condense.condense(text, PARAMS)
+        self.assertIn('  File "/p/app/main.py", line 3, in <module>', res.text)
+        self.assertIn(f'  File "{sp}/lib/last.py", line 9, in boom', res.text)  # последний фрейм
+        self.assertNotIn(f'  File "{sp}/lib/x.py", line 2, in f2', res.text)
+        self.assertIn("свёрнуто фреймов библиотек: 5", res.text)
+        self.assertIsNone(condense.verify(text, res.text, 30))
+        # Выключено: все фреймы на месте, а проверка требует их наличия.
+        off = condense.condense(text, dict(PARAMS, fold_library_frames=False))
+        self.assertIn(f'  File "{sp}/lib/x.py", line 2, in f2', off.text)
+        self.assertEqual(condense.verify(text, res.text, 30, fold_library_frames=False), "lost_important_line")
+
+    def test_short_library_runs_not_folded(self):
+        lines = ["      at a (node_modules/x/a.js:1:1)", "      at b (node_modules/x/b.js:2:2)",
+                 "      at c (src/c.ts:3:3)"]
+        self.assertEqual(condense.library_frames(lines), {})
+
+    def test_per_test_passed_lines_are_noise(self):
+        lines = [f"tests/test_a.py::test_{i} PASSED" for i in range(300)] + ["==== 300 passed in 2.0s ===="]
+        res = condense.condense("\n".join(lines), PARAMS)
+        self.assertIsNotNone(res)
+        self.assertIn("==== 300 passed in 2.0s ====", res.text)
+        self.assertLess(len(res.text), len("\n".join(lines)) / 3)
+
+
 class EngineTests(Base):
     def test_condense_saves_original_and_footer(self):
         text = noisy_log()

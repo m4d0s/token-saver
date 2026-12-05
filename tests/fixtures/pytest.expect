@@ -1,0 +1,6 @@
+  File "/home/dev/proj/tests/test_orders.py", line 88, in test_create_order_total
+  File "/home/dev/proj/app/orders/service.py", line 214, in compute_total
+    return sum(item.price * item.qty for item in items) + order.shipping
+TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
+FAILED tests/test_orders.py::test_create_order_total - TypeError: unsupported operand
+============ 1 failed, 639 passed, 120 warnings in 41.27s ============

@@ -1,0 +1,593 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.2.0, pluggy-1.5.0
+rootdir: /home/dev/proj
+collected 640 items
+
+tests/test_module_00.py .................... [  3%]
+tests/test_module_01.py .................... [  6%]
+tests/test_module_02.py .................... [  9%]
+tests/test_module_03.py .................... [ 12%]
+tests/test_module_04.py .................... [ 15%]
+tests/test_module_05.py .................... [ 18%]
+tests/test_module_06.py .................... [ 21%]
+tests/test_module_07.py .................... [ 24%]
+tests/test_module_08.py .................... [ 27%]
+tests/test_module_09.py .................... [ 30%]
+tests/test_module_10.py .................... [ 33%]
+tests/test_module_11.py .................... [ 36%]
+tests/test_module_12.py .................... [ 39%]
+tests/test_module_13.py .................... [ 42%]
+tests/test_module_14.py .................... [ 45%]
+tests/test_module_15.py .................... [ 48%]
+tests/test_module_16.py .................... [ 51%]
+tests/test_module_17.py .................... [ 54%]
+tests/test_module_18.py .................... [ 57%]
+tests/test_module_19.py .................... [ 60%]
+tests/test_module_20.py .................... [ 63%]
+tests/test_module_21.py .................... [ 66%]
+tests/test_module_22.py .................... [ 69%]
+tests/test_module_23.py .................... [ 72%]
+tests/test_module_24.py .................... [ 75%]
+tests/test_module_25.py .................... [ 78%]
+tests/test_module_26.py .................... [ 81%]
+tests/test_module_27.py .................... [ 84%]
+tests/test_module_28.py .................... [ 87%]
+tests/test_module_29.py .................... [ 90%]
+tests/test_module_30.py .................... [ 93%]
+tests/test_module_31.py .................... [ 96%]
+tests/test_api.py::test_endpoint_0 PASSED
+tests/test_api.py::test_endpoint_1 PASSED
+tests/test_api.py::test_endpoint_2 PASSED
+tests/test_api.py::test_endpoint_3 PASSED
+tests/test_api.py::test_endpoint_4 PASSED
+tests/test_api.py::test_endpoint_5 PASSED
+tests/test_api.py::test_endpoint_6 PASSED
+tests/test_api.py::test_endpoint_7 PASSED
+tests/test_api.py::test_endpoint_8 PASSED
+tests/test_api.py::test_endpoint_9 PASSED
+tests/test_api.py::test_endpoint_10 PASSED
+tests/test_api.py::test_endpoint_11 PASSED
+tests/test_api.py::test_endpoint_12 PASSED
+tests/test_api.py::test_endpoint_13 PASSED
+tests/test_api.py::test_endpoint_14 PASSED
+tests/test_api.py::test_endpoint_15 PASSED
+tests/test_api.py::test_endpoint_16 PASSED
+tests/test_api.py::test_endpoint_17 PASSED
+tests/test_api.py::test_endpoint_18 PASSED
+tests/test_api.py::test_endpoint_19 PASSED
+tests/test_api.py::test_endpoint_20 PASSED
+tests/test_api.py::test_endpoint_21 PASSED
+tests/test_api.py::test_endpoint_22 PASSED
+tests/test_api.py::test_endpoint_23 PASSED
+tests/test_api.py::test_endpoint_24 PASSED
+tests/test_api.py::test_endpoint_25 PASSED
+tests/test_api.py::test_endpoint_26 PASSED
+tests/test_api.py::test_endpoint_27 PASSED
+tests/test_api.py::test_endpoint_28 PASSED
+tests/test_api.py::test_endpoint_29 PASSED
+tests/test_api.py::test_endpoint_30 PASSED
+tests/test_api.py::test_endpoint_31 PASSED
+tests/test_api.py::test_endpoint_32 PASSED
+tests/test_api.py::test_endpoint_33 PASSED
+tests/test_api.py::test_endpoint_34 PASSED
+tests/test_api.py::test_endpoint_35 PASSED
+tests/test_api.py::test_endpoint_36 PASSED
+tests/test_api.py::test_endpoint_37 PASSED
+tests/test_api.py::test_endpoint_38 PASSED
+tests/test_api.py::test_endpoint_39 PASSED
+tests/test_api.py::test_endpoint_40 PASSED
+tests/test_api.py::test_endpoint_41 PASSED
+tests/test_api.py::test_endpoint_42 PASSED
+tests/test_api.py::test_endpoint_43 PASSED
+tests/test_api.py::test_endpoint_44 PASSED
+tests/test_api.py::test_endpoint_45 PASSED
+tests/test_api.py::test_endpoint_46 PASSED
+tests/test_api.py::test_endpoint_47 PASSED
+tests/test_api.py::test_endpoint_48 PASSED
+tests/test_api.py::test_endpoint_49 PASSED
+tests/test_api.py::test_endpoint_50 PASSED
+tests/test_api.py::test_endpoint_51 PASSED
+tests/test_api.py::test_endpoint_52 PASSED
+tests/test_api.py::test_endpoint_53 PASSED
+tests/test_api.py::test_endpoint_54 PASSED
+tests/test_api.py::test_endpoint_55 PASSED
+tests/test_api.py::test_endpoint_56 PASSED
+tests/test_api.py::test_endpoint_57 PASSED
+tests/test_api.py::test_endpoint_58 PASSED
+tests/test_api.py::test_endpoint_59 PASSED
+tests/test_api.py::test_endpoint_60 PASSED
+tests/test_api.py::test_endpoint_61 PASSED
+tests/test_api.py::test_endpoint_62 PASSED
+tests/test_api.py::test_endpoint_63 PASSED
+tests/test_api.py::test_endpoint_64 PASSED
+tests/test_api.py::test_endpoint_65 PASSED
+tests/test_api.py::test_endpoint_66 PASSED
+tests/test_api.py::test_endpoint_67 PASSED
+tests/test_api.py::test_endpoint_68 PASSED
+tests/test_api.py::test_endpoint_69 PASSED
+tests/test_api.py::test_endpoint_70 PASSED
+tests/test_api.py::test_endpoint_71 PASSED
+tests/test_api.py::test_endpoint_72 PASSED
+tests/test_api.py::test_endpoint_73 PASSED
+tests/test_api.py::test_endpoint_74 PASSED
+tests/test_api.py::test_endpoint_75 PASSED
+tests/test_api.py::test_endpoint_76 PASSED
+tests/test_api.py::test_endpoint_77 PASSED
+tests/test_api.py::test_endpoint_78 PASSED
+tests/test_api.py::test_endpoint_79 PASSED
+tests/test_api.py::test_endpoint_80 PASSED
+tests/test_api.py::test_endpoint_81 PASSED
+tests/test_api.py::test_endpoint_82 PASSED
+tests/test_api.py::test_endpoint_83 PASSED
+tests/test_api.py::test_endpoint_84 PASSED
+tests/test_api.py::test_endpoint_85 PASSED
+tests/test_api.py::test_endpoint_86 PASSED
+tests/test_api.py::test_endpoint_87 PASSED
+tests/test_api.py::test_endpoint_88 PASSED
+tests/test_api.py::test_endpoint_89 PASSED
+tests/test_api.py::test_endpoint_90 PASSED
+tests/test_api.py::test_endpoint_91 PASSED
+tests/test_api.py::test_endpoint_92 PASSED
+tests/test_api.py::test_endpoint_93 PASSED
+tests/test_api.py::test_endpoint_94 PASSED
+tests/test_api.py::test_endpoint_95 PASSED
+tests/test_api.py::test_endpoint_96 PASSED
+tests/test_api.py::test_endpoint_97 PASSED
+tests/test_api.py::test_endpoint_98 PASSED
+tests/test_api.py::test_endpoint_99 PASSED
+tests/test_api.py::test_endpoint_100 PASSED
+tests/test_api.py::test_endpoint_101 PASSED
+tests/test_api.py::test_endpoint_102 PASSED
+tests/test_api.py::test_endpoint_103 PASSED
+tests/test_api.py::test_endpoint_104 PASSED
+tests/test_api.py::test_endpoint_105 PASSED
+tests/test_api.py::test_endpoint_106 PASSED
+tests/test_api.py::test_endpoint_107 PASSED
+tests/test_api.py::test_endpoint_108 PASSED
+tests/test_api.py::test_endpoint_109 PASSED
+tests/test_api.py::test_endpoint_110 PASSED
+tests/test_api.py::test_endpoint_111 PASSED
+tests/test_api.py::test_endpoint_112 PASSED
+tests/test_api.py::test_endpoint_113 PASSED
+tests/test_api.py::test_endpoint_114 PASSED
+tests/test_api.py::test_endpoint_115 PASSED
+tests/test_api.py::test_endpoint_116 PASSED
+tests/test_api.py::test_endpoint_117 PASSED
+tests/test_api.py::test_endpoint_118 PASSED
+tests/test_api.py::test_endpoint_119 PASSED
+tests/test_api.py::test_endpoint_120 PASSED
+tests/test_api.py::test_endpoint_121 PASSED
+tests/test_api.py::test_endpoint_122 PASSED
+tests/test_api.py::test_endpoint_123 PASSED
+tests/test_api.py::test_endpoint_124 PASSED
+tests/test_api.py::test_endpoint_125 PASSED
+tests/test_api.py::test_endpoint_126 PASSED
+tests/test_api.py::test_endpoint_127 PASSED
+tests/test_api.py::test_endpoint_128 PASSED
+tests/test_api.py::test_endpoint_129 PASSED
+tests/test_api.py::test_endpoint_130 PASSED
+tests/test_api.py::test_endpoint_131 PASSED
+tests/test_api.py::test_endpoint_132 PASSED
+tests/test_api.py::test_endpoint_133 PASSED
+tests/test_api.py::test_endpoint_134 PASSED
+tests/test_api.py::test_endpoint_135 PASSED
+tests/test_api.py::test_endpoint_136 PASSED
+tests/test_api.py::test_endpoint_137 PASSED
+tests/test_api.py::test_endpoint_138 PASSED
+tests/test_api.py::test_endpoint_139 PASSED
+tests/test_api.py::test_endpoint_140 PASSED
+tests/test_api.py::test_endpoint_141 PASSED
+tests/test_api.py::test_endpoint_142 PASSED
+tests/test_api.py::test_endpoint_143 PASSED
+tests/test_api.py::test_endpoint_144 PASSED
+tests/test_api.py::test_endpoint_145 PASSED
+tests/test_api.py::test_endpoint_146 PASSED
+tests/test_api.py::test_endpoint_147 PASSED
+tests/test_api.py::test_endpoint_148 PASSED
+tests/test_api.py::test_endpoint_149 PASSED
+tests/test_api.py::test_endpoint_150 PASSED
+tests/test_api.py::test_endpoint_151 PASSED
+tests/test_api.py::test_endpoint_152 PASSED
+tests/test_api.py::test_endpoint_153 PASSED
+tests/test_api.py::test_endpoint_154 PASSED
+tests/test_api.py::test_endpoint_155 PASSED
+tests/test_api.py::test_endpoint_156 PASSED
+tests/test_api.py::test_endpoint_157 PASSED
+tests/test_api.py::test_endpoint_158 PASSED
+tests/test_api.py::test_endpoint_159 PASSED
+tests/test_api.py::test_endpoint_160 PASSED
+tests/test_api.py::test_endpoint_161 PASSED
+tests/test_api.py::test_endpoint_162 PASSED
+tests/test_api.py::test_endpoint_163 PASSED
+tests/test_api.py::test_endpoint_164 PASSED
+tests/test_api.py::test_endpoint_165 PASSED
+tests/test_api.py::test_endpoint_166 PASSED
+tests/test_api.py::test_endpoint_167 PASSED
+tests/test_api.py::test_endpoint_168 PASSED
+tests/test_api.py::test_endpoint_169 PASSED
+tests/test_api.py::test_endpoint_170 PASSED
+tests/test_api.py::test_endpoint_171 PASSED
+tests/test_api.py::test_endpoint_172 PASSED
+tests/test_api.py::test_endpoint_173 PASSED
+tests/test_api.py::test_endpoint_174 PASSED
+tests/test_api.py::test_endpoint_175 PASSED
+tests/test_api.py::test_endpoint_176 PASSED
+tests/test_api.py::test_endpoint_177 PASSED
+tests/test_api.py::test_endpoint_178 PASSED
+tests/test_api.py::test_endpoint_179 PASSED
+tests/test_api.py::test_endpoint_180 PASSED
+tests/test_api.py::test_endpoint_181 PASSED
+tests/test_api.py::test_endpoint_182 PASSED
+tests/test_api.py::test_endpoint_183 PASSED
+tests/test_api.py::test_endpoint_184 PASSED
+tests/test_api.py::test_endpoint_185 PASSED
+tests/test_api.py::test_endpoint_186 PASSED
+tests/test_api.py::test_endpoint_187 PASSED
+tests/test_api.py::test_endpoint_188 PASSED
+tests/test_api.py::test_endpoint_189 PASSED
+tests/test_api.py::test_endpoint_190 PASSED
+tests/test_api.py::test_endpoint_191 PASSED
+tests/test_api.py::test_endpoint_192 PASSED
+tests/test_api.py::test_endpoint_193 PASSED
+tests/test_api.py::test_endpoint_194 PASSED
+tests/test_api.py::test_endpoint_195 PASSED
+tests/test_api.py::test_endpoint_196 PASSED
+tests/test_api.py::test_endpoint_197 PASSED
+tests/test_api.py::test_endpoint_198 PASSED
+tests/test_api.py::test_endpoint_199 PASSED
+tests/test_api.py::test_endpoint_200 PASSED
+tests/test_api.py::test_endpoint_201 PASSED
+tests/test_api.py::test_endpoint_202 PASSED
+tests/test_api.py::test_endpoint_203 PASSED
+tests/test_api.py::test_endpoint_204 PASSED
+tests/test_api.py::test_endpoint_205 PASSED
+tests/test_api.py::test_endpoint_206 PASSED
+tests/test_api.py::test_endpoint_207 PASSED
+tests/test_api.py::test_endpoint_208 PASSED
+tests/test_api.py::test_endpoint_209 PASSED
+tests/test_api.py::test_endpoint_210 PASSED
+tests/test_api.py::test_endpoint_211 PASSED
+tests/test_api.py::test_endpoint_212 PASSED
+tests/test_api.py::test_endpoint_213 PASSED
+tests/test_api.py::test_endpoint_214 PASSED
+tests/test_api.py::test_endpoint_215 PASSED
+tests/test_api.py::test_endpoint_216 PASSED
+tests/test_api.py::test_endpoint_217 PASSED
+tests/test_api.py::test_endpoint_218 PASSED
+tests/test_api.py::test_endpoint_219 PASSED
+tests/test_api.py::test_endpoint_220 PASSED
+tests/test_api.py::test_endpoint_221 PASSED
+tests/test_api.py::test_endpoint_222 PASSED
+tests/test_api.py::test_endpoint_223 PASSED
+tests/test_api.py::test_endpoint_224 PASSED
+tests/test_api.py::test_endpoint_225 PASSED
+tests/test_api.py::test_endpoint_226 PASSED
+tests/test_api.py::test_endpoint_227 PASSED
+tests/test_api.py::test_endpoint_228 PASSED
+tests/test_api.py::test_endpoint_229 PASSED
+tests/test_api.py::test_endpoint_230 PASSED
+tests/test_api.py::test_endpoint_231 PASSED
+tests/test_api.py::test_endpoint_232 PASSED
+tests/test_api.py::test_endpoint_233 PASSED
+tests/test_api.py::test_endpoint_234 PASSED
+tests/test_api.py::test_endpoint_235 PASSED
+tests/test_api.py::test_endpoint_236 PASSED
+tests/test_api.py::test_endpoint_237 PASSED
+tests/test_api.py::test_endpoint_238 PASSED
+tests/test_api.py::test_endpoint_239 PASSED
+tests/test_api.py::test_endpoint_240 PASSED
+tests/test_api.py::test_endpoint_241 PASSED
+tests/test_api.py::test_endpoint_242 PASSED
+tests/test_api.py::test_endpoint_243 PASSED
+tests/test_api.py::test_endpoint_244 PASSED
+tests/test_api.py::test_endpoint_245 PASSED
+tests/test_api.py::test_endpoint_246 PASSED
+tests/test_api.py::test_endpoint_247 PASSED
+tests/test_api.py::test_endpoint_248 PASSED
+tests/test_api.py::test_endpoint_249 PASSED
+tests/test_api.py::test_endpoint_250 PASSED
+tests/test_api.py::test_endpoint_251 PASSED
+tests/test_api.py::test_endpoint_252 PASSED
+tests/test_api.py::test_endpoint_253 PASSED
+tests/test_api.py::test_endpoint_254 PASSED
+tests/test_api.py::test_endpoint_255 PASSED
+tests/test_api.py::test_endpoint_256 PASSED
+tests/test_api.py::test_endpoint_257 PASSED
+tests/test_api.py::test_endpoint_258 PASSED
+tests/test_api.py::test_endpoint_259 PASSED
+tests/test_api.py::test_endpoint_260 PASSED
+tests/test_api.py::test_endpoint_261 PASSED
+tests/test_api.py::test_endpoint_262 PASSED
+tests/test_api.py::test_endpoint_263 PASSED
+tests/test_api.py::test_endpoint_264 PASSED
+tests/test_api.py::test_endpoint_265 PASSED
+tests/test_api.py::test_endpoint_266 PASSED
+tests/test_api.py::test_endpoint_267 PASSED
+tests/test_api.py::test_endpoint_268 PASSED
+tests/test_api.py::test_endpoint_269 PASSED
+tests/test_api.py::test_endpoint_270 PASSED
+tests/test_api.py::test_endpoint_271 PASSED
+tests/test_api.py::test_endpoint_272 PASSED
+tests/test_api.py::test_endpoint_273 PASSED
+tests/test_api.py::test_endpoint_274 PASSED
+tests/test_api.py::test_endpoint_275 PASSED
+tests/test_api.py::test_endpoint_276 PASSED
+tests/test_api.py::test_endpoint_277 PASSED
+tests/test_api.py::test_endpoint_278 PASSED
+tests/test_api.py::test_endpoint_279 PASSED
+tests/test_api.py::test_endpoint_280 PASSED
+tests/test_api.py::test_endpoint_281 PASSED
+tests/test_api.py::test_endpoint_282 PASSED
+tests/test_api.py::test_endpoint_283 PASSED
+tests/test_api.py::test_endpoint_284 PASSED
+tests/test_api.py::test_endpoint_285 PASSED
+tests/test_api.py::test_endpoint_286 PASSED
+tests/test_api.py::test_endpoint_287 PASSED
+tests/test_api.py::test_endpoint_288 PASSED
+tests/test_api.py::test_endpoint_289 PASSED
+tests/test_api.py::test_endpoint_290 PASSED
+tests/test_api.py::test_endpoint_291 PASSED
+tests/test_api.py::test_endpoint_292 PASSED
+tests/test_api.py::test_endpoint_293 PASSED
+tests/test_api.py::test_endpoint_294 PASSED
+tests/test_api.py::test_endpoint_295 PASSED
+tests/test_api.py::test_endpoint_296 PASSED
+tests/test_api.py::test_endpoint_297 PASSED
+tests/test_api.py::test_endpoint_298 PASSED
+tests/test_api.py::test_endpoint_299 PASSED
+tests/test_api.py::test_endpoint_300 PASSED
+tests/test_api.py::test_endpoint_301 PASSED
+tests/test_api.py::test_endpoint_302 PASSED
+tests/test_api.py::test_endpoint_303 PASSED
+tests/test_api.py::test_endpoint_304 PASSED
+tests/test_api.py::test_endpoint_305 PASSED
+tests/test_api.py::test_endpoint_306 PASSED
+tests/test_api.py::test_endpoint_307 PASSED
+tests/test_api.py::test_endpoint_308 PASSED
+tests/test_api.py::test_endpoint_309 PASSED
+tests/test_api.py::test_endpoint_310 PASSED
+tests/test_api.py::test_endpoint_311 PASSED
+tests/test_api.py::test_endpoint_312 PASSED
+tests/test_api.py::test_endpoint_313 PASSED
+tests/test_api.py::test_endpoint_314 PASSED
+tests/test_api.py::test_endpoint_315 PASSED
+tests/test_api.py::test_endpoint_316 PASSED
+tests/test_api.py::test_endpoint_317 PASSED
+tests/test_api.py::test_endpoint_318 PASSED
+tests/test_api.py::test_endpoint_319 PASSED
+tests/test_api.py::test_endpoint_320 PASSED
+tests/test_api.py::test_endpoint_321 PASSED
+tests/test_api.py::test_endpoint_322 PASSED
+tests/test_api.py::test_endpoint_323 PASSED
+tests/test_api.py::test_endpoint_324 PASSED
+tests/test_api.py::test_endpoint_325 PASSED
+tests/test_api.py::test_endpoint_326 PASSED
+tests/test_api.py::test_endpoint_327 PASSED
+tests/test_api.py::test_endpoint_328 PASSED
+tests/test_api.py::test_endpoint_329 PASSED
+tests/test_api.py::test_endpoint_330 PASSED
+tests/test_api.py::test_endpoint_331 PASSED
+tests/test_api.py::test_endpoint_332 PASSED
+tests/test_api.py::test_endpoint_333 PASSED
+tests/test_api.py::test_endpoint_334 PASSED
+tests/test_api.py::test_endpoint_335 PASSED
+tests/test_api.py::test_endpoint_336 PASSED
+tests/test_api.py::test_endpoint_337 PASSED
+tests/test_api.py::test_endpoint_338 PASSED
+tests/test_api.py::test_endpoint_339 PASSED
+tests/test_api.py::test_endpoint_340 PASSED
+tests/test_api.py::test_endpoint_341 PASSED
+tests/test_api.py::test_endpoint_342 PASSED
+tests/test_api.py::test_endpoint_343 PASSED
+tests/test_api.py::test_endpoint_344 PASSED
+tests/test_api.py::test_endpoint_345 PASSED
+tests/test_api.py::test_endpoint_346 PASSED
+tests/test_api.py::test_endpoint_347 PASSED
+tests/test_api.py::test_endpoint_348 PASSED
+tests/test_api.py::test_endpoint_349 PASSED
+tests/test_api.py::test_endpoint_350 PASSED
+tests/test_api.py::test_endpoint_351 PASSED
+tests/test_api.py::test_endpoint_352 PASSED
+tests/test_api.py::test_endpoint_353 PASSED
+tests/test_api.py::test_endpoint_354 PASSED
+tests/test_api.py::test_endpoint_355 PASSED
+tests/test_api.py::test_endpoint_356 PASSED
+tests/test_api.py::test_endpoint_357 PASSED
+tests/test_api.py::test_endpoint_358 PASSED
+tests/test_api.py::test_endpoint_359 PASSED
+tests/test_api.py::test_endpoint_360 PASSED
+tests/test_api.py::test_endpoint_361 PASSED
+tests/test_api.py::test_endpoint_362 PASSED
+tests/test_api.py::test_endpoint_363 PASSED
+tests/test_api.py::test_endpoint_364 PASSED
+tests/test_api.py::test_endpoint_365 PASSED
+tests/test_api.py::test_endpoint_366 PASSED
+tests/test_api.py::test_endpoint_367 PASSED
+tests/test_api.py::test_endpoint_368 PASSED
+tests/test_api.py::test_endpoint_369 PASSED
+tests/test_api.py::test_endpoint_370 PASSED
+tests/test_api.py::test_endpoint_371 PASSED
+tests/test_api.py::test_endpoint_372 PASSED
+tests/test_api.py::test_endpoint_373 PASSED
+tests/test_api.py::test_endpoint_374 PASSED
+tests/test_api.py::test_endpoint_375 PASSED
+tests/test_api.py::test_endpoint_376 PASSED
+tests/test_api.py::test_endpoint_377 PASSED
+tests/test_api.py::test_endpoint_378 PASSED
+tests/test_api.py::test_endpoint_379 PASSED
+tests/test_api.py::test_endpoint_380 PASSED
+tests/test_api.py::test_endpoint_381 PASSED
+tests/test_api.py::test_endpoint_382 PASSED
+tests/test_api.py::test_endpoint_383 PASSED
+tests/test_api.py::test_endpoint_384 PASSED
+tests/test_api.py::test_endpoint_385 PASSED
+tests/test_api.py::test_endpoint_386 PASSED
+tests/test_api.py::test_endpoint_387 PASSED
+tests/test_api.py::test_endpoint_388 PASSED
+tests/test_api.py::test_endpoint_389 PASSED
+tests/test_api.py::test_endpoint_390 PASSED
+tests/test_api.py::test_endpoint_391 PASSED
+tests/test_api.py::test_endpoint_392 PASSED
+tests/test_api.py::test_endpoint_393 PASSED
+tests/test_api.py::test_endpoint_394 PASSED
+tests/test_api.py::test_endpoint_395 PASSED
+tests/test_api.py::test_endpoint_396 PASSED
+tests/test_api.py::test_endpoint_397 PASSED
+tests/test_api.py::test_endpoint_398 PASSED
+tests/test_api.py::test_endpoint_399 PASSED
+
+=================================== FAILURES ===================================
+___________________________ test_create_order_total ____________________________
+
+Traceback (most recent call last):
+  File "/home/dev/proj/tests/test_orders.py", line 88, in test_create_order_total
+    resp = client.post('/orders', json=payload)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/requests/sessions.py", line 500, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/requests/sessions.py", line 537, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/requests/sessions.py", line 574, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/requests/sessions.py", line 611, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/requests/sessions.py", line 648, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/requests/sessions.py", line 685, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/_pytest/python.py", line 150, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/_pytest/python.py", line 161, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/_pytest/python.py", line 172, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/_pytest/python.py", line 183, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "/home/dev/proj/.venv/lib/python3.12/site-packages/_pytest/python.py", line 194, in pytest_pyfunc_call
+    result = testfunction(**testargs)
+  File "/home/dev/proj/app/orders/service.py", line 214, in compute_total
+    return sum(item.price * item.qty for item in items) + order.shipping
+TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
+
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:0: PydanticDeprecatedSince20 notice 0
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:1: PydanticDeprecatedSince20 notice 1
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:2: PydanticDeprecatedSince20 notice 2
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:3: PydanticDeprecatedSince20 notice 3
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:4: PydanticDeprecatedSince20 notice 4
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:5: PydanticDeprecatedSince20 notice 5
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:6: PydanticDeprecatedSince20 notice 6
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:7: PydanticDeprecatedSince20 notice 7
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:8: PydanticDeprecatedSince20 notice 8
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:9: PydanticDeprecatedSince20 notice 9
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:10: PydanticDeprecatedSince20 notice 10
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:11: PydanticDeprecatedSince20 notice 11
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:12: PydanticDeprecatedSince20 notice 12
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:13: PydanticDeprecatedSince20 notice 13
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:14: PydanticDeprecatedSince20 notice 14
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:15: PydanticDeprecatedSince20 notice 15
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:16: PydanticDeprecatedSince20 notice 16
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:17: PydanticDeprecatedSince20 notice 17
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:18: PydanticDeprecatedSince20 notice 18
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:19: PydanticDeprecatedSince20 notice 19
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:20: PydanticDeprecatedSince20 notice 20
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:21: PydanticDeprecatedSince20 notice 21
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:22: PydanticDeprecatedSince20 notice 22
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:23: PydanticDeprecatedSince20 notice 23
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:24: PydanticDeprecatedSince20 notice 24
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:25: PydanticDeprecatedSince20 notice 25
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:26: PydanticDeprecatedSince20 notice 26
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:27: PydanticDeprecatedSince20 notice 27
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:28: PydanticDeprecatedSince20 notice 28
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:29: PydanticDeprecatedSince20 notice 29
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:30: PydanticDeprecatedSince20 notice 30
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:31: PydanticDeprecatedSince20 notice 31
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:32: PydanticDeprecatedSince20 notice 32
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:33: PydanticDeprecatedSince20 notice 33
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:34: PydanticDeprecatedSince20 notice 34
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:35: PydanticDeprecatedSince20 notice 35
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:36: PydanticDeprecatedSince20 notice 36
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:37: PydanticDeprecatedSince20 notice 37
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:38: PydanticDeprecatedSince20 notice 38
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:39: PydanticDeprecatedSince20 notice 39
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:40: PydanticDeprecatedSince20 notice 40
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:41: PydanticDeprecatedSince20 notice 41
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:42: PydanticDeprecatedSince20 notice 42
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:43: PydanticDeprecatedSince20 notice 43
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:44: PydanticDeprecatedSince20 notice 44
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:45: PydanticDeprecatedSince20 notice 45
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:46: PydanticDeprecatedSince20 notice 46
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:47: PydanticDeprecatedSince20 notice 47
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:48: PydanticDeprecatedSince20 notice 48
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:49: PydanticDeprecatedSince20 notice 49
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:50: PydanticDeprecatedSince20 notice 50
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:51: PydanticDeprecatedSince20 notice 51
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:52: PydanticDeprecatedSince20 notice 52
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:53: PydanticDeprecatedSince20 notice 53
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:54: PydanticDeprecatedSince20 notice 54
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:55: PydanticDeprecatedSince20 notice 55
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:56: PydanticDeprecatedSince20 notice 56
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:57: PydanticDeprecatedSince20 notice 57
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:58: PydanticDeprecatedSince20 notice 58
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:59: PydanticDeprecatedSince20 notice 59
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:60: PydanticDeprecatedSince20 notice 60
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:61: PydanticDeprecatedSince20 notice 61
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:62: PydanticDeprecatedSince20 notice 62
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:63: PydanticDeprecatedSince20 notice 63
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:64: PydanticDeprecatedSince20 notice 64
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:65: PydanticDeprecatedSince20 notice 65
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:66: PydanticDeprecatedSince20 notice 66
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:67: PydanticDeprecatedSince20 notice 67
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:68: PydanticDeprecatedSince20 notice 68
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:69: PydanticDeprecatedSince20 notice 69
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:70: PydanticDeprecatedSince20 notice 70
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:71: PydanticDeprecatedSince20 notice 71
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:72: PydanticDeprecatedSince20 notice 72
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:73: PydanticDeprecatedSince20 notice 73
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:74: PydanticDeprecatedSince20 notice 74
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:75: PydanticDeprecatedSince20 notice 75
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:76: PydanticDeprecatedSince20 notice 76
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:77: PydanticDeprecatedSince20 notice 77
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:78: PydanticDeprecatedSince20 notice 78
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:79: PydanticDeprecatedSince20 notice 79
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:80: PydanticDeprecatedSince20 notice 80
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:81: PydanticDeprecatedSince20 notice 81
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:82: PydanticDeprecatedSince20 notice 82
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:83: PydanticDeprecatedSince20 notice 83
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:84: PydanticDeprecatedSince20 notice 84
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:85: PydanticDeprecatedSince20 notice 85
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:86: PydanticDeprecatedSince20 notice 86
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:87: PydanticDeprecatedSince20 notice 87
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:88: PydanticDeprecatedSince20 notice 88
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:89: PydanticDeprecatedSince20 notice 89
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:90: PydanticDeprecatedSince20 notice 90
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:91: PydanticDeprecatedSince20 notice 91
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:92: PydanticDeprecatedSince20 notice 92
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:93: PydanticDeprecatedSince20 notice 93
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:94: PydanticDeprecatedSince20 notice 94
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:95: PydanticDeprecatedSince20 notice 95
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:96: PydanticDeprecatedSince20 notice 96
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:97: PydanticDeprecatedSince20 notice 97
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:98: PydanticDeprecatedSince20 notice 98
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:99: PydanticDeprecatedSince20 notice 99
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:100: PydanticDeprecatedSince20 notice 100
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:101: PydanticDeprecatedSince20 notice 101
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:102: PydanticDeprecatedSince20 notice 102
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:103: PydanticDeprecatedSince20 notice 103
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:104: PydanticDeprecatedSince20 notice 104
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:105: PydanticDeprecatedSince20 notice 105
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:106: PydanticDeprecatedSince20 notice 106
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:107: PydanticDeprecatedSince20 notice 107
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:108: PydanticDeprecatedSince20 notice 108
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:109: PydanticDeprecatedSince20 notice 109
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:110: PydanticDeprecatedSince20 notice 110
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:111: PydanticDeprecatedSince20 notice 111
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:112: PydanticDeprecatedSince20 notice 112
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:113: PydanticDeprecatedSince20 notice 113
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:114: PydanticDeprecatedSince20 notice 114
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:115: PydanticDeprecatedSince20 notice 115
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:116: PydanticDeprecatedSince20 notice 116
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:117: PydanticDeprecatedSince20 notice 117
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:118: PydanticDeprecatedSince20 notice 118
+  /home/dev/proj/.venv/lib/python3.12/site-packages/pydantic/_internal/_config.py:119: PydanticDeprecatedSince20 notice 119
+=========================== short test summary info ============================
+FAILED tests/test_orders.py::test_create_order_total - TypeError: unsupported operand
+============ 1 failed, 639 passed, 120 warnings in 41.27s ============

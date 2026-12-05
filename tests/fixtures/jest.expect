@@ -1,0 +1,6 @@
+ FAIL  src/cart/cart.test.ts
+    TypeError: Cannot read properties of undefined (reading 'rate')
+      at applyDiscount (src/cart/discount.ts:31:22)
+      at Object.<anonymous> (src/cart/cart.test.ts:57:5)
+Tests:       1 failed, 1850 passed, 1851 total
+npm ERR! Test failed.  See above for more details.
